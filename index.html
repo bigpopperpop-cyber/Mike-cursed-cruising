@@ -87,9 +87,11 @@ button:disabled {
 }
 
 .app {
+  position: relative;
+  z-index: 10;
   max-width: 560px;
   margin: 0 auto;
-  padding: 0 14px 28px;
+  padding: 0 14px calc(env(safe-area-inset-bottom) + 68px);
 }
 
 /* Header */
@@ -1664,6 +1666,30 @@ button:disabled {
   z-index: 140;
 }
 
+.btn-join-live {
+  position: relative;
+  z-index: 20;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(22, 163, 74, 0.34);
+  font-size: 16px;
+  min-height: 54px;
+  margin-bottom: 12px;
+}
+.btn-join-live:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.join-live-sub {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.94;
+  margin-top: 2px;
+}
+
 .footer-note {
   text-align: center;
   font-size: 11.5px;
@@ -2359,15 +2385,16 @@ button:disabled {
       if (remoteLb) lbChanged = mergeFullLeaderboardObject(remoteLb);
 
       let gameChanged = false;
-      if (remoteGame && Array.isArray(remoteGame.p) && Array.isArray(remoteGame.l)) {
+      const normRemote = normalizeGameState(remoteGame);
+      if (normRemote) {
         const localStamp = state ? (state.u || 0) : 0;
-        const remoteStamp = remoteGame.u || 0;
-        const isDifferentMatch = !state || state.id !== remoteGame.id;
-        const isNewerTurn = state && state.id === remoteGame.id && (remoteGame.t > state.t || remoteStamp > localStamp);
+        const remoteStamp = normRemote.u || 0;
+        const isDifferentMatch = !state || state.id !== normRemote.id;
+        const isNewerTurn = state && state.id === normRemote.id && (normRemote.t > state.t || remoteStamp > localStamp);
 
         // Only replace local state if we're not in a local solo demo and remote is newer/different
         if ((!state || !isSoloDemo(state)) && (isDifferentMatch || isNewerTurn)) {
-          state = remoteGame;
+          state = normRemote;
           if (state.lb) mergeCompactLeaderboard(state.lb);
           if (isGameOver(state)) recordMatchResultIfEligible(state);
           saveLocal(state);
@@ -2382,6 +2409,12 @@ button:disabled {
             screen = isGameOver(state) ? 'end' : 'play';
           }
         }
+      } else if (remoteGame === null && state && !isSoloDemo(state)) {
+        // Match was cleared remotely on another phone
+        try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+        state = null;
+        screen = 'home';
+        gameChanged = true;
       }
 
       lastSyncTime = new Date();
@@ -2549,6 +2582,80 @@ button:disabled {
     return s;
   }
 
+  function toDenseArray(val) {
+    if (Array.isArray(val)) return val.slice();
+    if (val && typeof val === 'object') {
+      const keys = Object.keys(val).filter(k => /^\d+$/.test(k)).map(Number).sort((a, b) => a - b);
+      if (!keys.length) return [];
+      const out = [];
+      for (const k of keys) out[k] = val[k];
+      return out;
+    }
+    return [];
+  }
+
+  function normalizeGameState(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const p = toDenseArray(raw.p).map((nm, i) => String(nm || DEFAULT_NAMES[i] || `Player ${i+1}`));
+    if (p.length < 2) return null;
+    const n = p.length;
+    const rawH = toDenseArray(raw.h);
+    const rawL = toDenseArray(raw.l);
+    const rawB = toDenseArray(raw.b);
+    const rawCp = toDenseArray(raw.cp);
+    const rawE = toDenseArray(raw.e);
+    const rawK = toDenseArray(raw.k).filter(id => id !== undefined && id !== null && CARDS[id]);
+    const rawX = toDenseArray(raw.x).filter(id => id !== undefined && id !== null && CARDS[id]);
+
+    const h = Array.from({ length: n }, (_, i) =>
+      toDenseArray(rawH[i]).filter(id => id !== undefined && id !== null && CARDS[id])
+    );
+    const l = Array.from({ length: n }, (_, i) =>
+      toDenseArray(rawL[i]).filter(id => id !== undefined && id !== null && CARDS[id])
+    );
+    const b = Array.from({ length: n }, (_, i) => Number(rawB[i]) || 0);
+    const cp = Array.from({ length: n }, (_, i) => Number(rawCp[i]) || 0);
+    const e = rawE.length >= 3 ? rawE.slice(0, 3).map(v => Number(v) || 0) : [0, 1, 2];
+
+    // Normalize Captain's Log & reactions (Firebase strips empty arrays!)
+    const log = toDenseArray(raw.log).filter(item => item && typeof item === 'object' && item.t);
+    const rx = (raw.rx && typeof raw.rx === 'object')
+      ? {
+          laugh: Number(raw.rx.laugh) || 0,
+          skull: Number(raw.rx.skull) || 0,
+          ship: Number(raw.rx.ship) || 0,
+          horn: Number(raw.rx.horn) || 0
+        }
+      : { laugh: 0, skull: 0, ship: 0, horn: 0 };
+
+    const aRaw = toDenseArray(raw.a);
+    const a = aRaw.some(Boolean) ? Array.from({ length: n }, (_, i) => !!aRaw[i]) : undefined;
+
+    return {
+      v: Number(raw.v) || 1,
+      id: raw.id || makeMatchId(),
+      u: Number(raw.u) || 0,
+      rc: raw.rc ? 1 : 0,
+      lb: raw.lb && typeof raw.lb === 'object' ? raw.lb : undefined,
+      p,
+      a,
+      r: Number(raw.r) || 1,
+      e,
+      d: Number(raw.d) || 0,
+      t: Number(raw.t) || 0,
+      h,
+      l,
+      b,
+      cp,
+      k: rawK,
+      x: rawX,
+      m: raw.m && typeof raw.m === 'object' ? raw.m : null,
+      log,
+      rx,
+      mean: raw.mean && typeof raw.mean === 'object' ? raw.mean : null
+    };
+  }
+
   function totalTurns(s) {
     return s.p.length * s.r * 3;
   }
@@ -2573,7 +2680,7 @@ button:disabled {
   // ==================== SCORING ENGINE ====================
   function computePlayerScore(s, pIdx, mode) {
     // mode: 'era' (during match) | 'final' (end-of-game with Disembarkation)
-    const log = s.l[pIdx] || [];
+    const log = Array.isArray(s.l[pIdx]) ? s.l[pIdx] : [];
     const cards = log.map(id => CARDS[id]).filter(Boolean);
     const counts = { buffet:0, cabin:0, deck:0, shore:0, flex:0, curse:0, action:0 };
     const prots = new Set();
@@ -2733,7 +2840,7 @@ button:disabled {
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
-      return parsed && Array.isArray(parsed.p) && Array.isArray(parsed.l) ? parsed : null;
+      return normalizeGameState(parsed);
     } catch (_) {
       return null;
     }
@@ -2777,7 +2884,7 @@ button:disabled {
   // ==================== APPLY MOVE ====================
   function commitTurn(handIdx, opts = {}) {
     const pIdx = currentPlayerIndex(state);
-    const hand = state.h[pIdx];
+    const hand = Array.isArray(state.h[pIdx]) ? state.h[pIdx] : [];
     const cardId = hand[handIdx];
     const card = CARDS[cardId];
     if (!card) return;
@@ -2965,7 +3072,7 @@ button:disabled {
   }
 
   function runBotTurn(pIdx) {
-    const hand = state.h[pIdx];
+    const hand = Array.isArray(state.h[pIdx]) ? state.h[pIdx] : [];
     const scores = state.p.map((_, i) => computePlayerScore(state, i, 'era').total);
     // Find leading opponent
     const opps = state.p.map((_, i) => i).filter(i => i !== pIdx);
@@ -3116,6 +3223,7 @@ button:disabled {
           <div class="btn-stack">
             ${!hardcoded ? `<button class="btn btn-ocean btn-sm" id="btn-save-db-url">💾 Save Database URL</button>` : ''}
             ${configured ? `<button class="btn btn-outline btn-sm" id="btn-sync-now">🔄 Sync Now</button>` : ''}
+            ${(state || loadLocal()) ? `<button class="btn btn-soft btn-sm" id="btn-modal-clear-match" style="color:#be123c;">🧹 End &amp; Clear Live Match</button>` : ''}
             ${!hardcoded && localDbUrl ? `<button class="btn btn-soft btn-sm" id="btn-clear-db-url" style="color:#be123c;">Disconnect Live Sync</button>` : ''}
             <button class="btn btn-soft btn-sm" id="modal-close-btn">Done</button>
           </div>
@@ -3156,6 +3264,9 @@ button:disabled {
     });
     document.getElementById('btn-sync-now')?.addEventListener('click', () => {
       pullFromCloud(false);
+    });
+    document.getElementById('btn-modal-clear-match')?.addEventListener('click', () => {
+      openClearMatchModal();
     });
     document.getElementById('btn-clear-db-url')?.addEventListener('click', () => {
       localDbUrl = '';
@@ -3486,6 +3597,68 @@ button:disabled {
     });
   }
 
+  async function clearLiveMatchConfirmed() {
+    clearTimeout(botTimer);
+    const wasSolo = state && isSoloDemo(state);
+    try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+    state = null;
+    selectedHandIdx = null;
+    selectedTargetIdx = null;
+    actionPickA = null;
+    actionPickB = null;
+    passPlayOverride = false;
+    cachedHashToken = '';
+    try { history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
+
+    if (isLiveEnabled() && !wasSolo) {
+      setSyncStatus('syncing');
+      try {
+        await fbPut('game', null);
+        lastSyncTime = new Date();
+        setSyncStatus('live');
+        toast('Live match cleared! Leaderboard untouched. 🧹');
+      } catch (_) {
+        setSyncStatus('offline');
+        toast('Cleared locally (offline — will sync later).');
+      }
+    } else {
+      toast('Match cleared! Leaderboard untouched. 🧹');
+    }
+    screen = 'home';
+    render();
+  }
+
+  function openClearMatchModal() {
+    playTone('tap');
+    const root = document.getElementById('modal-root');
+    const active = state || loadLocal();
+    const isSolo = active && isSoloDemo(active);
+    root.innerHTML = `
+      <div class="modal-backdrop" id="modal-bg">
+        <div class="modal-box" role="dialog" aria-modal="true" aria-label="Clear Live Match">
+          <h3>🧹 ${isSolo ? 'Clear Solo Demo?' : 'End & Clear Live Match?'}</h3>
+          <p style="font-size:14px;color:var(--muted);line-height:1.45;margin:0 0 14px;">
+            ${isSolo
+              ? 'This clears your local demo game and returns to the start screen.'
+              : 'This clears the active match <strong>for everyone</strong> (both on this phone and in Firebase <code>/cursed-cruise/game.json</code>) so anyone can start a fresh game.'}
+            <br><br>
+            <strong style="color:var(--success);">Your Family Leaderboard (W–L &amp; H2H) stays completely untouched!</strong>
+          </p>
+          <div class="btn-stack">
+            <button class="btn btn-curse" id="btn-confirm-clear-match">Yes, Clear Match</button>
+            <button class="btn btn-soft btn-sm" id="modal-close-btn">Cancel</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.getElementById('modal-bg').addEventListener('click', (e) => { if (e.target.id === 'modal-bg') closeModal(); });
+    document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+    document.getElementById('btn-confirm-clear-match').addEventListener('click', async () => {
+      closeModal();
+      await clearLiveMatchConfirmed();
+    });
+  }
+
   function closeModal() {
     document.getElementById('modal-root').innerHTML = '';
   }
@@ -3666,6 +3839,26 @@ button:disabled {
         </section>
       ` : ''}
 
+      ${(() => {
+        const sJoin = saved;
+        if (!sJoin) return '';
+        const totalT = totalTurns(sJoin);
+        const turnNum = Math.min(totalT, (sJoin.t || 0) + 1);
+        const upName = isGameOver(sJoin) ? 'Match Complete' : `${sJoin.p[currentPlayerIndex(sJoin)]}'s turn`;
+        const isLiveMatch = isLiveEnabled() && !isSoloDemo(sJoin);
+        return `
+          <div style="margin-bottom:12px;">
+            <button type="button" class="btn btn-join-live" id="btn-resume" style="margin-bottom:6px;">
+              <span style="display:flex;flex-direction:column;align-items:center;line-height:1.2;">
+                <span>${isLiveMatch ? '🟢 Join Live Match' : '↩️ Resume Saved Match'} — Turn ${turnNum}/${totalT}</span>
+                <span class="join-live-sub">${esc(upName)} • Tap to jump right in</span>
+              </span>
+            </button>
+            <button type="button" class="btn btn-soft btn-sm" id="btn-home-clear-match" style="color:#be123c;position:relative;z-index:20;">🧹 ${isLiveMatch ? 'Reset / Clear Live Match' : 'Clear Saved Match'}</button>
+          </div>
+        `;
+      })()}
+
       <section class="panel">
         <div class="section-label">
           <span>Crew Roster (${setupCount})</span>
@@ -3692,7 +3885,6 @@ button:disabled {
           <button class="btn btn-ocean" id="btn-start-demo">🤖 Solo Demo vs. Bots</button>
           <button class="btn btn-outline btn-sm" id="btn-home-leaderboard">🏆 Family Leaderboard${familyStats.recorded.length ? ` (${familyStats.recorded.length} match${familyStats.recorded.length===1?'':'es'})` : ''}</button>
           <button class="btn btn-outline btn-sm" id="btn-open-card-photos">📸 Custom Photos (Avatars &amp; Cards${Object.keys(localCardPhotos).length ? ' • ' + Object.keys(localCardPhotos).length : ''})</button>
-          ${saved ? `<button class="btn btn-outline btn-sm" id="btn-resume">${isLiveEnabled() && !isSoloDemo(saved) ? '🟢 Join Live Match' : '↩️ Resume Saved Match'} (${saved.t}/${totalTurns(saved)} turns)</button>` : ''}
         </div>
       </section>
 
@@ -3925,7 +4117,7 @@ button:disabled {
   function renderPlayerLogs(activeIdx) {
     return state.p.map((name, i) => {
       const sc = computePlayerScore(state, i, 'era');
-      const cards = state.l[i].map(id => CARDS[id]);
+      const cards = (Array.isArray(state.l[i]) ? state.l[i] : []).map(id => CARDS[id]).filter(Boolean);
       const isExp = expandedLogs.has(i);
       const curses = sc.counts.curse;
       return `
@@ -3984,7 +4176,7 @@ button:disabled {
     const totalT = totalTurns(state);
     const last = formatLastMove(state);
     const botNow = isBot(state, pIdx);
-    const hand = state.h[pIdx];
+    const hand = Array.isArray(state.h[pIdx]) ? state.h[pIdx] : [];
 
     return `
       ${renderTopbar(`Era ${eraIdx+1}/3 • T${state.t+1}/${totalT}`)}
@@ -4033,6 +4225,7 @@ button:disabled {
               <div class="btn-stack">
                 <button class="btn btn-ocean btn-sm" id="btn-wait-refresh">🔄 Refresh Now</button>
                 <button class="btn btn-outline btn-sm" id="btn-wait-override">👥 Pass-and-Play / Override</button>
+                <button class="btn btn-soft btn-sm" id="btn-wait-clear-match" style="color:#be123c;">🧹 End &amp; Clear Live Match</button>
               </div>
             </div>
           `;
@@ -4305,6 +4498,7 @@ button:disabled {
         });
       });
       byId('btn-home-sync-now')?.addEventListener('click', () => pullFromCloud(false));
+      byId('btn-home-clear-match')?.addEventListener('click', openClearMatchModal);
       document.querySelectorAll('[data-home-who]').forEach(btn => {
         btn.addEventListener('click', () => {
           setMyDeviceName(btn.dataset.homeWho);
@@ -4314,7 +4508,7 @@ button:disabled {
       });
       byId('btn-home-leaderboard')?.addEventListener('click', () => { resetConfirmOpen = false; openLeaderboardModal(); });
       byId('btn-open-card-photos')?.addEventListener('click', () => openPhotoModal('cards'));
-      byId('btn-start-family')?.addEventListener('click', () => {
+      const launchNewFamilyMatch = () => {
         playTone('play');
         const names = setupNames.slice(0, setupCount).map((n, i) => (n || '').trim() || `Player ${i+1}`);
         state = createGame(names, setupRounds, null);
@@ -4326,6 +4520,42 @@ button:disabled {
         expandedLogs = new Set();
         selectedHandIdx = null;
         render();
+      };
+      byId('btn-start-family')?.addEventListener('click', () => {
+        const existing = loadLocal();
+        if (existing && !isSoloDemo(existing) && !isGameOver(existing)) {
+          const root = document.getElementById('modal-root');
+          root.innerHTML = `
+            <div class="modal-backdrop" id="modal-bg">
+              <div class="modal-box" role="dialog" aria-modal="true" aria-label="Replace Active Match">
+                <h3>⚠️ Live Match in Progress!</h3>
+                <p style="font-size:14px;color:var(--muted);line-height:1.45;margin:0 0 14px;">
+                  A live family match is already active (<strong>Turn ${Math.min(totalTurns(existing), existing.t + 1)}/${totalTurns(existing)}</strong> — ${esc(existing.p[currentPlayerIndex(existing)])}'s turn).<br><br>
+                  Start a brand new match and replace it?
+                </p>
+                <div class="btn-stack">
+                  <button class="btn btn-join-live" id="btn-confirm-join-instead" style="margin-bottom:0;">🟢 Join Active Match Instead</button>
+                  <button class="btn btn-curse btn-sm" id="btn-confirm-replace-match">Replace &amp; Start New Match</button>
+                  <button class="btn btn-soft btn-sm" id="modal-close-btn">Cancel</button>
+                </div>
+              </div>
+            </div>
+          `;
+          document.getElementById('modal-bg').addEventListener('click', (e) => { if (e.target.id === 'modal-bg') closeModal(); });
+          document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+          document.getElementById('btn-confirm-join-instead').addEventListener('click', () => {
+            closeModal();
+            state = existing;
+            screen = 'play';
+            render();
+          });
+          document.getElementById('btn-confirm-replace-match').addEventListener('click', () => {
+            closeModal();
+            launchNewFamilyMatch();
+          });
+          return;
+        }
+        launchNewFamilyMatch();
       });
       byId('btn-start-demo')?.addEventListener('click', () => {
         playTone('play');
@@ -4340,14 +4570,30 @@ button:disabled {
         render();
       });
       byId('btn-resume')?.addEventListener('click', () => {
-        const saved = loadLocal();
-        if (!saved) return;
-        state = saved;
-        if (state.lb) mergeCompactLeaderboard(state.lb);
-        if (isGameOver(state)) recordMatchResultIfEligible(state);
-        screen = isGameOver(state) ? 'end' : 'play';
-        render();
-        if (screen === 'play') scheduleBotIfNeeded();
+        try {
+          playTone('tap');
+          const saved = loadLocal() || (state ? normalizeGameState(state) : null);
+          if (!saved) {
+            toast('No saved match found — starting fresh.');
+            return;
+          }
+          state = saved;
+          selectedHandIdx = null;
+          selectedTargetIdx = null;
+          actionPickA = null;
+          actionPickB = null;
+          if (state.lb) mergeCompactLeaderboard(state.lb);
+          if (isGameOver(state)) recordMatchResultIfEligible(state);
+          screen = isGameOver(state) ? 'end' : 'play';
+          render();
+          if (screen === 'play') {
+            scheduleBotIfNeeded();
+            if (isLiveEnabled() && !isSoloDemo(state)) pullFromCloud(true);
+          }
+        } catch (err) {
+          toast('Could not open match — syncing latest state…');
+          if (isLiveEnabled()) pullFromCloud(false);
+        }
       });
     }
 
@@ -4384,9 +4630,14 @@ button:disabled {
         });
       });
       byId('btn-wait-refresh')?.addEventListener('click', () => pullFromCloud(false));
+      byId('btn-wait-clear-match')?.addEventListener('click', openClearMatchModal);
       byId('btn-wait-override')?.addEventListener('click', () => {
-        passPlayOverride = true;
-        render();
+        try {
+          playTone('tap');
+          passPlayOverride = true;
+          render();
+          toast('Pass-and-Play override active for this turn! 👥');
+        } catch (_) {}
       });
       byId('btn-cancel-card')?.addEventListener('click', () => {
         selectedHandIdx = null; selectedTargetIdx = null; actionPickA = null; actionPickB = null; render();
@@ -4502,8 +4753,9 @@ button:disabled {
     if (match && match[1]) {
       try {
         const loaded = await decodeStateFromHash(match[1]);
-        if (loaded) {
-          state = loaded;
+        const normHash = normalizeGameState(loaded);
+        if (normHash) {
+          state = normHash;
           if (state.lb) mergeCompactLeaderboard(state.lb);
           if (isGameOver(state)) recordMatchResultIfEligible(state);
           cachedHashToken = match[1];
