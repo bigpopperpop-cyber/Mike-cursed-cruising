@@ -332,6 +332,20 @@ button:disabled {
   box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
 }
 
+.seg-group-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.seg-group-3 .seg-btn {
+  padding: 9px 4px;
+  font-size: 12px;
+  line-height: 1.2;
+}
+.seg-group-3 .seg-btn small {
+  font-size: 10px;
+}
 .seg-group {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1453,6 +1467,18 @@ button:disabled {
   max-width: 340px;
   animation: splashPop 1.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
+.splash-photo {
+  width: 100%;
+  max-width: 240px;
+  height: 120px;
+  object-fit: cover;
+  object-position: center 28%;
+  border-radius: 14px;
+  margin: 0 auto 8px;
+  display: block;
+  border: 2px solid rgba(255,255,255,0.65);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.28);
+}
 .splash-card.era {
   background: linear-gradient(135deg, #0c4a6e, #0284c7 60%, #0d9488);
   box-shadow: 0 18px 48px rgba(2, 132, 199, 0.42);
@@ -1688,6 +1714,106 @@ button:disabled {
   font-weight: 700;
   opacity: 0.94;
   margin-top: 2px;
+}
+
+
+/* Polished Intro & Rules Modal */
+.rules-hero {
+  background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 60%, #0d9488 100%);
+  color: #fff;
+  border-radius: 16px;
+  padding: 14px 14px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+.rules-hero h3 {
+  margin: 2px 0 4px;
+  font-size: 21px;
+  color: #fff;
+}
+.rules-hero p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.38;
+  color: rgba(255,255,255,0.95);
+}
+.rules-sec {
+  margin-bottom: 12px;
+}
+.rules-sec-title {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ocean-deep);
+  margin: 0 0 6px;
+}
+.rules-types {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.rules-type-pill {
+  border-radius: 12px;
+  padding: 8px 6px;
+  text-align: center;
+  font-size: 11.5px;
+  line-height: 1.25;
+  border: 1.5px solid;
+}
+.rules-type-pill strong {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 2px;
+}
+.rules-type-pill.trait { background: #f0f9ff; border-color: #7dd3fc; color: #0c4a6e; }
+.rules-type-pill.curse { background: #fff1f2; border-color: #fda4af; color: #9f1239; }
+.rules-type-pill.act   { background: #f5f3ff; border-color: #c4b5fd; color: #5b21b6; }
+.rules-sig-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.rules-sig-card {
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f8fafc;
+}
+.rules-sig-card img {
+  width: 100%;
+  height: 66px;
+  object-fit: cover;
+  object-position: center 28%;
+  display: block;
+}
+.rules-sig-body {
+  padding: 6px 7px;
+  font-size: 11px;
+  line-height: 1.25;
+}
+.rules-sig-body strong {
+  display: block;
+  font-size: 11.5px;
+  color: var(--ink);
+}
+.rules-sig-body span {
+  color: var(--muted);
+}
+.rules-tip {
+  background: #fefce8;
+  border: 1px solid #fde047;
+  border-radius: 12px;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #713f12;
+  margin-bottom: 12px;
+}
+.home-quick-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }
 
 .footer-note {
@@ -2210,6 +2336,15 @@ button:disabled {
   // ==================== FIREBASE REST LIVE SYNC ====================
   const DB_URL_KEY = 'cursed_cruise_db_url_v1';
   const MY_NAME_KEY = 'cursed_cruise_my_name_v1';
+  const SEEN_EVT_KEY = 'cursed_cruise_seen_evt_v1';
+
+  function getLastSeenEventId() {
+    try { return localStorage.getItem(SEEN_EVT_KEY) || ''; } catch (_) { return ''; }
+  }
+  function markEventSeen(evtId) {
+    if (!evtId) return;
+    try { localStorage.setItem(SEEN_EVT_KEY, String(evtId)); } catch (_) {}
+  }
   let localDbUrl = '';
   let myDeviceName = ''; // '' = not picked yet, '__all__' = Pass-and-Play, or player name
   let passPlayOverride = false;
@@ -2421,6 +2556,9 @@ button:disabled {
       setSyncStatus('live');
       if (gameChanged) {
         render();
+        if (state && !isSoloDemo(state)) {
+          maybeReplayRemoteEvent(state);
+        }
         if (!silent) toast('Synced latest turn! 🔄');
       } else if (lbChanged && screen === 'home') {
         render();
@@ -2464,7 +2602,9 @@ button:disabled {
   let actionPickB = null; // e.g., opponent card {p, idx}
   let setupNames = DEFAULT_NAMES.slice();
   let setupCount = 5;
-  let setupRounds = 1; // 1 = Quick (3 turns/player), 2 = Full (6 turns/player)
+  let setupMode = 'booz'; // 'booz' (3E×1) | 'quick' (5E×1) | 'full' (5E×2)
+  let setupRounds = 1;
+  let setupEraCount = 3;
   let muted = false;
   let botTimer = null;
   let audioCtx = null;
@@ -2551,7 +2691,7 @@ button:disabled {
     return s.k.pop();
   }
 
-  function createGame(names, roundsPerEra, aiFlags) {
+  function createGame(names, roundsPerEra, aiFlags, eraCountVal = 3) {
     const n = names.length;
     const deck = shuffle(CARDS.map(c => c.id));
     const eraPool = shuffle(ERAS.map(e => e.id));
@@ -2563,7 +2703,8 @@ button:disabled {
       p: names.map(nm => (nm || 'Player').trim().slice(0, 14)),
       a: aiFlags && aiFlags.some(Boolean) ? aiFlags.slice() : undefined,
       r: roundsPerEra,
-      e: eraPool.slice(0, 3),
+      ec: (eraCountVal === 2 || eraCountVal === 5) ? eraCountVal : 3,
+      e: eraPool.slice(0, (eraCountVal === 2 || eraCountVal === 5) ? eraCountVal : 3),
       d: disPool[0],
       t: 0,
       h: Array.from({ length: n }, () => []),
@@ -2615,7 +2756,9 @@ button:disabled {
     );
     const b = Array.from({ length: n }, (_, i) => Number(rawB[i]) || 0);
     const cp = Array.from({ length: n }, (_, i) => Number(rawCp[i]) || 0);
-    const e = rawE.length >= 3 ? rawE.slice(0, 3).map(v => Number(v) || 0) : [0, 1, 2];
+    const ecVal = Number(raw.ec);
+    const ec = (ecVal === 2 || ecVal === 5) ? ecVal : 3;
+    const e = rawE.length >= ec ? rawE.slice(0, ec).map(v => Number(v) || 0) : [0, 1, 2, 3, 4].slice(0, ec);
 
     // Normalize Captain's Log & reactions (Firebase strips empty arrays!)
     const log = toDenseArray(raw.log).filter(item => item && typeof item === 'object' && item.t);
@@ -2640,6 +2783,7 @@ button:disabled {
       p,
       a,
       r: Number(raw.r) || 1,
+      ec,
       e,
       d: Number(raw.d) || 0,
       t: Number(raw.t) || 0,
@@ -2656,13 +2800,18 @@ button:disabled {
     };
   }
 
+  function eraCount(s) {
+    const v = s ? Number(s.ec) : 3;
+    return (v === 2 || v === 5) ? v : 3;
+  }
+
   function totalTurns(s) {
-    return s.p.length * s.r * 3;
+    return s.p.length * s.r * eraCount(s);
   }
 
   function currentEraIndex(s) {
     const perEra = s.p.length * s.r;
-    return Math.min(2, Math.floor(s.t / perEra));
+    return Math.min(eraCount(s) - 1, Math.floor(s.t / perEra));
   }
 
   function currentPlayerIndex(s) {
@@ -2955,7 +3104,9 @@ button:disabled {
     // Draw back up to 4 cards (if under 4)
     if (hand.length < 4) hand.push(drawOne(state));
 
+    moveMeta.eventId = `${state.id}_${state.t + 1}_${Date.now()}`;
     state.m = moveMeta;
+    markEventSeen(moveMeta.eventId);
     const prevEraIdx = currentEraIndex(state);
     const fmtMove = formatLastMove(state);
     if (fmtMove) pushCaptainLog(state, fmtMove.text, fmtMove.icon);
@@ -2988,12 +3139,12 @@ button:disabled {
     if (card.act === 'piano') {
       triggerShake();
       showFloatPop('-2 ALL', true);
-      showSplashBanner('🎹', 'ATRIUM PIANO TAKEOVER!', `${state.p[pIdx]} cleared the room! Everybody else -2 pts!`, 'curse');
+      showSplashBanner('🎹', 'ATRIUM PIANO TAKEOVER!', `${state.p[pIdx]} cleared the room! Everybody else -2 pts!`, 'curse', card.id);
       sound = 'horn';
     } else if (card.c === 'curse') {
       triggerShake();
       showFloatPop(`${card.p}`, true);
-      showSplashBanner(card.e, `${card.n}!`, `${state.p[pIdx]} dumped it on ${state.p[opts.targetIdx]}!`, 'curse');
+      showSplashBanner(card.e, `${card.n}!`, `${state.p[pIdx]} dumped it on ${state.p[opts.targetIdx]}!`, 'curse', card.id);
     } else if (card.p > 0) {
       showFloatPop(`+${card.p}`, false);
     }
@@ -3445,30 +3596,86 @@ button:disabled {
     });
   }
 
-  function openHowToModal() {
-    playTone('tap');
+  const SEEN_RULES_KEY = 'cursed_cruise_seen_rules_v1';
+
+  function hasSeenRules() {
+    try { return localStorage.getItem(SEEN_RULES_KEY) === '1'; } catch (_) { return false; }
+  }
+  function markRulesSeen() {
+    try { localStorage.setItem(SEEN_RULES_KEY, '1'); } catch (_) {}
+  }
+
+  function openHowToModal(isFirstVisit = false) {
+    if (!isFirstVisit) playTone('tap');
     const root = document.getElementById('modal-root');
+    const sigCards = [
+      { id: 48, badge: '-3 Curse', sub: 'Dump onto someone else' },
+      { id: 49, badge: '-2 ALL',   sub: 'Hits every other player!' },
+      { id: 50, badge: '-3 Curse', sub: '6:10 AM coffee line roast' },
+      { id: 51, badge: '+3 Foil',  sub: '+2 per other Buffet card' }
+    ];
     root.innerHTML = `
       <div class="modal-backdrop" id="modal-bg">
-        <div class="modal-box" role="dialog" aria-modal="true" aria-label="How to Play">
-          <h3>🛳️ How to Play Cursed Cruise</h3>
-          <p style="font-size:13.5px;color:var(--muted);margin:0 0 8px;">A lighthearted async family trait-and-roast card game inspired by classic chaos card games — zero app installs, zero servers!</p>
-          <ul>
-            <li><strong>On your turn:</strong> You see the active <strong>Era event</strong>, your 4 cards, and everyone's Cruise Log. Pick <strong>1 card</strong> to play.</li>
-            <li><strong>Trait cards</strong> (Buffet, Cabin, Deck, Shore, Flex) go onto <em>your</em> Cruise Log to build combos.</li>
-            <li><strong>Sea Curse cards</strong> (red) go onto <em>another player's</em> Cruise Log to hilariously wreck their vacation.</li>
-            <li><strong>Action cards</strong> (purple) let you swap cards, steal Buffet/Flex cards, cleanse a Curse, or make everyone draw.</li>
-            <li><strong>Share Turn:</strong> After you play, tap <strong>Share Turn</strong> to send the updated game link right to your iMessage group chat!</li>
-            <li><strong>Disembarkation:</strong> After 3 escalating Eras, a final Disembarkation Disaster triggers transparent scoring and goofy awards.</li>
-          </ul>
-          <button class="btn btn-ocean" id="modal-close-btn">Got It — Anchors Aweigh!</button>
+        <div class="modal-box" role="dialog" aria-modal="true" aria-label="Intro and Rules">
+          <div class="rules-hero">
+            <div style="font-size:34px;line-height:1.1;">🛳️</div>
+            <h3>Welcome to Cursed Cruise!</h3>
+            <p>Highest score after <strong>3–5 Sea-Day Eras</strong> (<strong>Booz Cruise</strong>, <strong>Week Adventure</strong>, or <strong>Panama Canal Trip</strong>) + the final <strong>Disembarkation Disaster</strong> wins. Nobody gets knocked out early!</p>
+          </div>
+
+          <div class="rules-sec">
+            <div class="rules-sec-title">On Your Turn — Play 1 Card</div>
+            <div class="rules-types">
+              <div class="rules-type-pill trait">
+                <strong>✨ Traits</strong>
+                Build your Cruise Log &amp; combos
+              </div>
+              <div class="rules-type-pill curse">
+                <strong>🦞 Curses</strong>
+                Dump onto someone else's log
+              </div>
+              <div class="rules-type-pill act">
+                <strong>⚡ Actions</strong>
+                Swap, steal, cleanse, or chaos!
+              </div>
+            </div>
+          </div>
+
+          <div class="rules-sec">
+            <div class="rules-sec-title">Signature Family Cards</div>
+            <div class="rules-sig-grid">
+              ${sigCards.map(sc => {
+                const c = CARDS[sc.id];
+                const src = getCardPhotoSrc(sc.id);
+                return `
+                  <div class="rules-sig-card">
+                    ${src ? `<img src="${src}" alt="${esc(c.n)}">` : ''}
+                    <div class="rules-sig-body">
+                      <strong>${c.e} ${esc(c.n)}</strong>
+                      <span><strong>${sc.badge}</strong> • ${sc.sub}</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="rules-sec" style="font-size:12.5px;line-height:1.42;color:var(--muted);">
+            <div class="rules-sec-title">How Live Sync Works</div>
+            Tap your name once under <strong>"Who's playing on this phone?"</strong> (Mike, Debbie, Ryan, Emily, or Artur). Your hand appears automatically when it's your turn! React with <strong>😂 💀 🛳️ 📯</strong> in the <strong>Captain's Log</strong>, and track bragging rights in the <strong>Family Leaderboard</strong> (All, 5P, 4P, 3P, 2P, H2H — Solo Demo stays separate).
+          </div>
+
+          <div class="rules-tip">
+            <strong>📱 iPhone App Tip:</strong> In Safari, tap <strong>Share → Add to Home Screen</strong> so Cursed Cruise launches like a real app!
+          </div>
+
+          <button class="btn btn-primary" id="modal-close-btn">Got It — Let's Cruise! ⚓</button>
         </div>
       </div>
     `;
-    document.getElementById('modal-bg').addEventListener('click', (e) => {
-      if (e.target.id === 'modal-bg') closeModal();
-    });
-    document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+    const dismiss = () => { markRulesSeen(); closeModal(); };
+    document.getElementById('modal-bg').addEventListener('click', (e) => { if (e.target.id === 'modal-bg') dismiss(); });
+    document.getElementById('modal-close-btn').addEventListener('click', dismiss);
   }
 
   function openPhotoModal(tab = 'avatars') {
@@ -3686,18 +3893,68 @@ button:disabled {
     setTimeout(() => el.remove(), 1200);
   }
 
-  function showSplashBanner(icon, title, sub, kind = 'curse') {
+  function showSplashBanner(icon, title, sub, kind = 'curse', cardId = null) {
     const fx = document.getElementById('fx-root');
     if (!fx) return;
+    const photoSrc = cardId !== null && cardId !== undefined ? getCardPhotoSrc(cardId) : null;
     const wrap = document.createElement('div');
     wrap.className = 'splash-overlay';
     wrap.innerHTML = `<div class="splash-card ${kind}">
-      <div style="font-size:38px;line-height:1.1;">${icon}</div>
-      <div style="font-size:19px;font-weight:900;margin-top:4px;">${esc(title)}</div>
+      ${photoSrc ? `<img class="splash-photo" src="${photoSrc}" alt="">` : `<div style="font-size:38px;line-height:1.1;">${icon}</div>`}
+      <div style="font-size:19px;font-weight:900;margin-top:2px;">${esc(title)}</div>
       <div style="font-size:12.5px;opacity:0.95;margin-top:3px;">${esc(sub)}</div>
     </div>`;
     fx.appendChild(wrap);
-    setTimeout(() => wrap.remove(), 1700);
+    setTimeout(() => wrap.remove(), photoSrc ? 2350 : 1800);
+  }
+
+  function maybeReplayRemoteEvent(st) {
+    if (!st || !st.m || isSoloDemo(st)) return false;
+    const evtId = st.m.eventId;
+    if (!evtId || evtId === getLastSeenEventId()) return false;
+    markEventSeen(evtId);
+
+    const { actor, cardId, target } = st.m;
+    const card = CARDS[cardId];
+    if (!card) return false;
+    const actorName = st.p[actor] || 'Someone';
+    const targetName = target !== null && target !== undefined ? (st.p[target] || 'someone') : '';
+    const myKey = nameKey(myDeviceName);
+    const actorKey = nameKey(actorName);
+    const targetKey = nameKey(targetName);
+    const iAmActor = myKey && myKey === actorKey;
+    if (iAmActor) return false;
+
+    const iAmTarget = myKey && myDeviceName !== '__all__' && (
+      (card.act === 'piano' && myKey !== actorKey) ||
+      (card.c === 'curse' && myKey === targetKey)
+    );
+
+    setTimeout(() => {
+      if (card.act === 'piano') {
+        try { playTone('horn'); } catch (_) {}
+        triggerShake();
+        showFloatPop('-2 ALL', true);
+        showSplashBanner('🎹', iAmTarget ? 'YOU GOT HIT! -2 PTS' : 'ATRIUM PIANO TAKEOVER!', `${actorName} played a 14-minute solo! Everybody else -2 pts!`, 'curse', card.id);
+      } else if (card.c === 'curse') {
+        try { playTone('curse'); } catch (_) {}
+        triggerShake();
+        showFloatPop(`${card.p}`, true);
+        showSplashBanner(card.e, iAmTarget ? `YOU GOT HIT! (${card.p})` : `${card.n}!`, `${actorName} dumped "${card.n}" on ${targetName}!`, 'curse', card.id);
+      } else if (card.c === 'action') {
+        try { playTone('action'); } catch (_) {}
+        const fmt = formatLastMove(st);
+        showSplashBanner(card.e, card.n, fmt ? fmt.text : `${actorName} played an Action card!`, 'era', card.id);
+      } else if (card.id === 51 || card.p >= 4) {
+        try { playTone('play'); } catch (_) {}
+        showFloatPop(`+${card.p}`, false);
+        showSplashBanner(card.e, `${actorName} played ${card.n}!`, card.j, 'era', card.id);
+      } else {
+        try { playTone('play'); } catch (_) {}
+        showFloatPop(`+${card.p}`, false);
+      }
+    }, 180);
+    return true;
   }
 
   let confettiAnimId = null;
@@ -3869,21 +4126,28 @@ button:disabled {
         ${rows}
 
         <div class="section-label" style="margin-top:14px;">Voyage Length</div>
-        <div class="seg-group">
-          <button class="seg-btn ${setupRounds===1?'active':''}" data-rounds="1">
-            ⚡ Quick Cruise
-            <small>1 turn/Era (${setupCount * 3} turns)</small>
+        <div class="seg-group-3">
+          <button type="button" class="seg-btn ${setupMode==='booz'?'active':''}" data-vmode="booz">
+            🍹 Booz Cruise
+            <small>3 Eras • ${setupCount * 3}t</small>
           </button>
-          <button class="seg-btn ${setupRounds===2?'active':''}" data-rounds="2">
-            🌴 Full Voyage
-            <small>2 turns/Era (${setupCount * 6} turns)</small>
+          <button type="button" class="seg-btn ${setupMode==='quick'?'active':''}" data-vmode="quick">
+            🧭 Week Adventure
+            <small>5 Eras • ${setupCount * 5}t</small>
+          </button>
+          <button type="button" class="seg-btn ${setupMode==='full'?'active':''}" data-vmode="full">
+            🚢 Panama Canal<br>Trip
+            <small>5×2 • ${setupCount * 10}t</small>
           </button>
         </div>
 
         <div class="btn-stack">
           <button class="btn btn-primary" id="btn-start-family">📲 Start Family Match (iMessage)</button>
           <button class="btn btn-ocean" id="btn-start-demo">🤖 Solo Demo vs. Bots</button>
-          <button class="btn btn-outline btn-sm" id="btn-home-leaderboard">🏆 Family Leaderboard${familyStats.recorded.length ? ` (${familyStats.recorded.length} match${familyStats.recorded.length===1?'':'es'})` : ''}</button>
+          <div class="home-quick-row">
+            <button class="btn btn-outline btn-sm" id="btn-home-rules">📖 Rules</button>
+            <button class="btn btn-outline btn-sm" id="btn-home-leaderboard">🏆 Stats${familyStats.recorded.length ? ` (${familyStats.recorded.length})` : ''}</button>
+          </div>
           <button class="btn btn-outline btn-sm" id="btn-open-card-photos">📸 Custom Photos (Avatars &amp; Cards${Object.keys(localCardPhotos).length ? ' • ' + Object.keys(localCardPhotos).length : ''})</button>
         </div>
       </section>
@@ -4179,12 +4443,12 @@ button:disabled {
     const hand = Array.isArray(state.h[pIdx]) ? state.h[pIdx] : [];
 
     return `
-      ${renderTopbar(`Era ${eraIdx+1}/3 • T${state.t+1}/${totalT}`)}
+      ${renderTopbar(`Era ${eraIdx+1}/${eraCount(state)} • T${state.t+1}/${totalT}`)}
       ${renderCaptainsLog()}
 
       <section class="era-card">
         <div class="era-top">
-          <span class="era-badge">Era ${eraIdx+1} of 3</span>
+          <span class="era-badge">Era ${eraIdx+1} of ${eraCount(state)}</span>
           <span style="font-size:11.5px;color:#bae6fd;font-weight:700;">Turn ${state.t+1} of ${totalT}</span>
         </div>
         <div class="era-title"><span>${era.e}</span> <span>${esc(era.n)}</span></div>
@@ -4266,7 +4530,7 @@ button:disabled {
     const linkPreview = cachedHashToken ? `${buildTurnUrl(cachedHashToken).length} chars — ready for iMessage!` : 'Preparing compact turn link…';
 
     return `
-      ${renderTopbar(`Era ${eraIdx+1}/3 • T${state.t+1}/${totalTurns(state)}`)}
+      ${renderTopbar(`Era ${eraIdx+1}/${eraCount(state)} • T${state.t+1}/${totalTurns(state)}`)}
       <section class="panel pass-hero">
         <div class="pass-icon">${move ? move.icon : '✅'}</div>
         ${isLiveEnabled() && !isSoloDemo(state) ? `
@@ -4433,7 +4697,7 @@ button:disabled {
     const byId = id => document.getElementById(id);
 
     // Header
-    byId('btn-help')?.addEventListener('click', openHowToModal);
+    byId('btn-help')?.addEventListener('click', () => openHowToModal(false));
     document.querySelectorAll('[data-rx]').forEach(btn => {
       btn.addEventListener('click', () => {
         if (!state) return;
@@ -4476,10 +4740,13 @@ button:disabled {
           render();
         });
       });
-      document.querySelectorAll('[data-rounds]').forEach(btn => {
+      document.querySelectorAll('[data-vmode]').forEach(btn => {
         btn.addEventListener('click', () => {
           playTone('tap');
-          setupRounds = Number(btn.dataset.rounds);
+          setupMode = btn.dataset.vmode;
+          if (setupMode === 'booz') { setupEraCount = 3; setupRounds = 1; }
+          else if (setupMode === 'quick') { setupEraCount = 5; setupRounds = 1; }
+          else { setupEraCount = 5; setupRounds = 2; }
           render();
         });
       });
@@ -4506,12 +4773,13 @@ button:disabled {
           render();
         });
       });
+      byId('btn-home-rules')?.addEventListener('click', () => openHowToModal(false));
       byId('btn-home-leaderboard')?.addEventListener('click', () => { resetConfirmOpen = false; openLeaderboardModal(); });
       byId('btn-open-card-photos')?.addEventListener('click', () => openPhotoModal('cards'));
       const launchNewFamilyMatch = () => {
         playTone('play');
         const names = setupNames.slice(0, setupCount).map((n, i) => (n || '').trim() || `Player ${i+1}`);
-        state = createGame(names, setupRounds, null);
+        state = createGame(names, setupRounds, null, setupEraCount);
         state.u = Date.now();
         saveLocal(state);
         updateHashSilent();
@@ -4561,7 +4829,7 @@ button:disabled {
         playTone('play');
         const names = setupNames.slice(0, setupCount).map((n, i) => (n || '').trim() || `Player ${i+1}`);
         const ai = names.map((_, i) => i > 0);
-        state = createGame(names, setupRounds, ai);
+        state = createGame(names, setupRounds, ai, setupEraCount);
         saveLocal(state);
         updateHashSilent();
         screen = 'play';
@@ -4730,7 +4998,7 @@ button:disabled {
       byId('btn-end-leaderboard')?.addEventListener('click', () => { resetConfirmOpen = false; openLeaderboardModal(); });
       byId('btn-play-again')?.addEventListener('click', () => {
         playTone('play');
-        state = createGame(state.p.slice(), state.r, state.a ? state.a.slice() : null);
+        state = createGame(state.p.slice(), state.r, state.a ? state.a.slice() : null, eraCount(state));
         state.u = Date.now();
         saveLocal(state);
         updateHashSilent();
@@ -4774,6 +5042,9 @@ button:disabled {
       pullFromCloud(true);
     }
     render();
+    if (!hasSeenRules()) {
+      setTimeout(() => openHowToModal(true), 220);
+    }
   }
 
   init();
