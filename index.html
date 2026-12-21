@@ -1257,6 +1257,92 @@ button:disabled {
   margin-top: 6px;
 }
 
+
+/* Live Sync (Firebase REST API) */
+.sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.sync-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #94a3b8;
+  display: inline-block;
+}
+.sync-pill.live { background: #dcfce7; color: #166534; }
+.sync-pill.live .sync-dot { background: #16a34a; box-shadow: 0 0 0 3px rgba(22,163,74,0.18); }
+.sync-pill.syncing { background: #fef3c7; color: #92400e; }
+.sync-pill.syncing .sync-dot { background: #f59e0b; }
+.sync-pill.offline { background: #ffe4e6; color: #9f1239; }
+.sync-pill.offline .sync-dot { background: #e11d48; }
+
+.who-card {
+  background: #fff;
+  border: 2px solid #bae6fd;
+  border-radius: 18px;
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-sm);
+}
+.who-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.who-chip {
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 2px solid #e2e8f0;
+  background: #f8fafc;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.who-chip.active {
+  border-color: var(--ocean);
+  background: #e0f2fe;
+  color: var(--ocean-deep);
+}
+.waiting-card {
+  background: linear-gradient(180deg, #f0f9ff 0%, #fff 100%);
+  border: 2px solid #7dd3fc;
+  border-radius: 20px;
+  padding: 18px 14px;
+  text-align: center;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+}
+.waiting-card h3 {
+  margin: 4px 0 4px;
+  font-size: 19px;
+  font-weight: 900;
+  color: var(--ocean-deep);
+}
+.waiting-card p {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.sync-url-input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid #cbd5e1;
+  font-size: 13px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  margin: 6px 0 8px;
+}
+
 .footer-note {
   text-align: center;
   font-size: 11.5px;
@@ -1275,6 +1361,9 @@ button:disabled {
 <script>
 (() => {
   'use strict';
+
+  // ==================== FIREBASE LIVE SYNC CONFIG ====================
+  const FIREBASE_DB_URL = "https://orcs-vs-humans-mobile-default-rtdb.firebaseio.com"; // Dedicated /cursed-cruise/ namespace
 
   // ==================== DATA: CATEGORIES ====================
   const CATS = {
@@ -1763,6 +1852,246 @@ button:disabled {
 
   loadFamilyStats();
 
+  // ==================== FIREBASE REST LIVE SYNC ====================
+  const DB_URL_KEY = 'cursed_cruise_db_url_v1';
+  const MY_NAME_KEY = 'cursed_cruise_my_name_v1';
+  let localDbUrl = '';
+  let myDeviceName = ''; // '' = not picked yet, '__all__' = Pass-and-Play, or player name
+  let passPlayOverride = false;
+  let syncStatus = 'off'; // 'off' | 'live' | 'syncing' | 'offline'
+  let lastSyncTime = null;
+  let pollTimer = null;
+  let isSyncInFlight = false;
+
+  function loadSyncPrefs() {
+    try { localDbUrl = (localStorage.getItem(DB_URL_KEY) || '').trim(); } catch (_) { localDbUrl = ''; }
+    try { myDeviceName = (localStorage.getItem(MY_NAME_KEY) || '').trim(); } catch (_) { myDeviceName = ''; }
+  }
+  loadSyncPrefs();
+
+  function getDbUrl() {
+    const raw = (FIREBASE_DB_URL || localDbUrl || '').trim().replace(/\/+$/, '');
+    return raw.startsWith('https://') ? raw : '';
+  }
+
+  function isLiveEnabled() {
+    return !!getDbUrl();
+  }
+
+  function isSoloDemo(st) {
+    return !!(st && st.a && st.a.some(Boolean));
+  }
+
+  function setMyDeviceName(nm) {
+    myDeviceName = nm;
+    passPlayOverride = (nm === '__all__');
+    try { localStorage.setItem(MY_NAME_KEY, nm); } catch (_) {}
+  }
+
+  function updateSyncPillDom() {
+    const el = document.getElementById('sync-status-pill');
+    if (!el) return;
+    if (!isLiveEnabled()) { el.className = 'sync-pill hidden'; return; }
+    el.className = `sync-pill ${syncStatus}`;
+    const label = syncStatus === 'live' ? 'Live' : syncStatus === 'syncing' ? 'Syncing…' : syncStatus === 'offline' ? 'Offline' : 'Live';
+    el.innerHTML = `<span class="sync-dot"></span><span>${label}</span>`;
+  }
+
+  function setSyncStatus(st) {
+    syncStatus = st;
+    updateSyncPillDom();
+  }
+
+  async function fbGet(path) {
+    const base = getDbUrl();
+    if (!base) return null;
+    const res = await fetch(`${base}/cursed-cruise/${path}.json`, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  }
+
+  async function fbPut(path, payload) {
+    const base = getDbUrl();
+    if (!base) return false;
+    const res = await fetch(`${base}/cursed-cruise/${path}.json`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return true;
+  }
+
+  function mergeFullLeaderboardObject(remoteLb) {
+    if (!remoteLb || typeof remoteLb !== 'object') return false;
+    let changed = false;
+    const rPlayers = remoteLb.players || {};
+    const rBySize = remoteLb.bySize || {};
+    const rH2h = remoteLb.h2h || {};
+    const rRecorded = Array.isArray(remoteLb.recorded) ? remoteLb.recorded : [];
+    const rSizeGames = remoteLb.sizeGames || {};
+
+    // Merge recorded IDs
+    const recSet = new Set(familyStats.recorded || []);
+    const beforeRec = recSet.size;
+    rRecorded.forEach(id => { if (id) recSet.add(id); });
+    if (recSet.size > beforeRec) {
+      familyStats.recorded = Array.from(recSet).slice(-200);
+      changed = true;
+    }
+
+    // Merge players bucket (prefer higher game count)
+    for (const [k, v] of Object.entries(rPlayers)) {
+      if (!v || typeof v !== 'object') continue;
+      const cur = familyStats.players[k];
+      const vg = (v.w || 0) + (v.l || 0);
+      const cg = cur ? ((cur.w || 0) + (cur.l || 0)) : 0;
+      if (!cur || vg > cg) {
+        familyStats.players[k] = { n: v.n || k, w: v.w || 0, l: v.l || 0, hi: cur ? Math.max(cur.hi || 0, v.hi || 0) : (v.hi || 0), tot: v.tot || 0 };
+        changed = true;
+      }
+    }
+
+    // Merge bySize
+    for (const [sz, bucket] of Object.entries(rBySize)) {
+      if (!familyStats.bySize[sz]) familyStats.bySize[sz] = {};
+      for (const [k, v] of Object.entries(bucket || {})) {
+        const cur = familyStats.bySize[sz][k];
+        const vg = (v.w || 0) + (v.l || 0);
+        const cg = cur ? ((cur.w || 0) + (cur.l || 0)) : 0;
+        if (!cur || vg > cg) {
+          familyStats.bySize[sz][k] = { n: v.n || k, w: v.w || 0, l: v.l || 0, hi: cur ? Math.max(cur.hi || 0, v.hi || 0) : (v.hi || 0), tot: v.tot || 0 };
+          changed = true;
+        }
+      }
+    }
+
+    // Merge h2h
+    for (const [pk, arr] of Object.entries(rH2h)) {
+      if (!Array.isArray(arr)) continue;
+      const cur = familyStats.h2h[pk];
+      const vSum = (arr[0] || 0) + (arr[1] || 0) + (arr[2] || 0);
+      const cSum = cur ? ((cur[0] || 0) + (cur[1] || 0) + (cur[2] || 0)) : 0;
+      if (!cur || vSum > cSum) {
+        familyStats.h2h[pk] = [arr[0] || 0, arr[1] || 0, arr[2] || 0];
+        changed = true;
+      }
+    }
+
+    // Merge sizeGames
+    for (const [sz, cnt] of Object.entries(rSizeGames)) {
+      if ((Number(cnt) || 0) > (familyStats.sizeGames[sz] || 0)) {
+        familyStats.sizeGames[sz] = Number(cnt) || 0;
+        changed = true;
+      }
+    }
+
+    if (changed) saveFamilyStats();
+    return changed;
+  }
+
+  async function pushGameToCloud(st) {
+    if (!isLiveEnabled() || !st || isSoloDemo(st)) return;
+    setSyncStatus('syncing');
+    try {
+      st.u = Date.now();
+      await fbPut('game', st);
+      lastSyncTime = new Date();
+      setSyncStatus('live');
+    } catch (_) {
+      setSyncStatus('offline');
+    }
+  }
+
+  async function pushLeaderboardToCloud(forceReset = false) {
+    if (!isLiveEnabled()) return;
+    setSyncStatus('syncing');
+    try {
+      if (!forceReset) {
+        const remoteLb = await fbGet('leaderboard');
+        if (remoteLb) mergeFullLeaderboardObject(remoteLb);
+      }
+      await fbPut('leaderboard', familyStats);
+      lastSyncTime = new Date();
+      setSyncStatus('live');
+    } catch (_) {
+      setSyncStatus('offline');
+    }
+  }
+
+  async function pullFromCloud(silent = false) {
+    if (!isLiveEnabled() || isSyncInFlight) return;
+    if (screen === 'play' && state && isSoloDemo(state)) return; // never touch cloud during solo demo
+    isSyncInFlight = true;
+    if (!silent) setSyncStatus('syncing');
+    try {
+      const [remoteGame, remoteLb] = await Promise.all([fbGet('game'), fbGet('leaderboard')]);
+      let lbChanged = false;
+      if (remoteLb) lbChanged = mergeFullLeaderboardObject(remoteLb);
+
+      let gameChanged = false;
+      if (remoteGame && Array.isArray(remoteGame.p) && Array.isArray(remoteGame.l)) {
+        const localStamp = state ? (state.u || 0) : 0;
+        const remoteStamp = remoteGame.u || 0;
+        const isDifferentMatch = !state || state.id !== remoteGame.id;
+        const isNewerTurn = state && state.id === remoteGame.id && (remoteGame.t > state.t || remoteStamp > localStamp);
+
+        // Only replace local state if we're not in a local solo demo and remote is newer/different
+        if ((!state || !isSoloDemo(state)) && (isDifferentMatch || isNewerTurn)) {
+          state = remoteGame;
+          if (state.lb) mergeCompactLeaderboard(state.lb);
+          if (isGameOver(state)) recordMatchResultIfEligible(state);
+          saveLocal(state);
+          gameChanged = true;
+          // If a new match arrived or turn changed, clear stale card selection
+          if (screen === 'play' || screen === 'pass') {
+            selectedHandIdx = null;
+            selectedTargetIdx = null;
+            actionPickA = null;
+            actionPickB = null;
+            passPlayOverride = (myDeviceName === '__all__');
+            screen = isGameOver(state) ? 'end' : 'play';
+          }
+        }
+      }
+
+      lastSyncTime = new Date();
+      setSyncStatus('live');
+      if (gameChanged) {
+        render();
+        if (!silent) toast('Synced latest turn! 🔄');
+      } else if (lbChanged && screen === 'home') {
+        render();
+      } else if (!silent) {
+        toast('Already up to date! ✅');
+      }
+    } catch (_) {
+      setSyncStatus('offline');
+      if (!silent) toast('Could not reach Firebase right now.');
+    } finally {
+      isSyncInFlight = false;
+    }
+  }
+
+  function startPolling() {
+    clearInterval(pollTimer);
+    if (!isLiveEnabled()) return;
+    pollTimer = setInterval(() => {
+      if (document.visibilityState === 'visible' && isLiveEnabled()) {
+        pullFromCloud(true);
+      }
+    }, 4500);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && isLiveEnabled()) {
+      pullFromCloud(true);
+    }
+  });
+  window.addEventListener('focus', () => {
+    if (isLiveEnabled()) pullFromCloud(true);
+  });
+
   // ==================== STATE ====================
   let state = null;
   let screen = 'home'; // 'home' | 'play' | 'pass' | 'end'
@@ -2195,6 +2524,10 @@ button:disabled {
       playTone('win');
       screen = 'end';
       updateHashSilent();
+      if (!isSoloDemo(state)) {
+        pushGameToCloud(state);
+        if (newlyRecorded) pushLeaderboardToCloud(false);
+      }
       render();
       if (newlyRecorded) toast('Match logged to Family Leaderboard! 🏆');
       return;
@@ -2203,12 +2536,13 @@ button:disabled {
     playTone(sound);
     updateHashSilent();
 
-    // Solo demo mode: auto-play AI bots
-    if (state.a && state.a.some(Boolean)) {
+    // Solo demo mode: auto-play AI bots (100% local)
+    if (isSoloDemo(state)) {
       screen = 'play';
       render();
       scheduleBotIfNeeded();
     } else {
+      if (isLiveEnabled()) pushGameToCloud(state);
       screen = 'pass';
       render();
     }
@@ -2361,6 +2695,106 @@ button:disabled {
   }
 
   // ==================== MODALS ====================
+  function openSyncModal() {
+    playTone('tap');
+    const configured = isLiveEnabled();
+    const hardcoded = !!(FIREBASE_DB_URL && FIREBASE_DB_URL.trim());
+    const root = document.getElementById('modal-root');
+    const whoNames = (state && Array.isArray(state.p)) ? state.p : DEFAULT_NAMES;
+
+    root.innerHTML = `
+      <div class="modal-backdrop" id="modal-bg">
+        <div class="modal-box" role="dialog" aria-modal="true" aria-label="Live Sync Settings">
+          <h3>☁️ Family Live Sync</h3>
+          <div style="font-size:13px;color:var(--muted);margin-bottom:10px;">
+            Status: <strong>${configured ? (syncStatus === 'live' ? '🟢 Live & connected' : syncStatus === 'syncing' ? '🟡 Syncing…' : '🔴 Offline / check URL') : '⚪ Not configured (using Share Turn links)'}</strong>
+            ${lastSyncTime ? `<br><span style="font-size:11.5px;">Last synced: ${lastSyncTime.toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'})}</span>` : ''}
+          </div>
+
+          <div class="section-label" style="margin-bottom:4px;">Who's playing on this phone?</div>
+          <div class="who-chips" style="margin-bottom:12px;">
+            ${whoNames.map(nm => `<button class="who-chip ${nameKey(myDeviceName)===nameKey(nm)?'active':''}" data-setwho="${esc(nm)}">${esc(nm)}</button>`).join('')}
+            <button class="who-chip ${myDeviceName==='__all__'?'active':''}" data-setwho="__all__">👥 Pass-and-Play</button>
+          </div>
+
+          <div class="section-label" style="margin-bottom:2px;">Firebase Realtime Database URL</div>
+          <input id="inp-db-url" class="sync-url-input" type="url" placeholder="https://your-project-default-rtdb.firebaseio.com" value="${esc(FIREBASE_DB_URL || localDbUrl)}" ${hardcoded ? 'readonly' : ''}>
+          <div style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">
+            ${hardcoded ? 'Hardcoded inside this HTML file — automatically shared with the whole family!' : 'Saved locally on this phone. Hardcode <code>FIREBASE_DB_URL</code> inside the HTML file to share automatically with everyone.'}
+          </div>
+
+          <div class="btn-stack">
+            ${!hardcoded ? `<button class="btn btn-ocean btn-sm" id="btn-save-db-url">💾 Save Database URL</button>` : ''}
+            ${configured ? `<button class="btn btn-outline btn-sm" id="btn-sync-now">🔄 Sync Now</button>` : ''}
+            ${!hardcoded && localDbUrl ? `<button class="btn btn-soft btn-sm" id="btn-clear-db-url" style="color:#be123c;">Disconnect Live Sync</button>` : ''}
+            <button class="btn btn-soft btn-sm" id="modal-close-btn">Done</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('modal-bg').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-bg') closeModal();
+    });
+    document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+    root.querySelectorAll('[data-setwho]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setMyDeviceName(btn.dataset.setwho);
+        toast(btn.dataset.setwho === '__all__' ? 'Pass-and-Play mode active!' : `Saved as ${btn.dataset.setwho}'s phone! 📱`);
+        render();
+        openSyncModal();
+      });
+    });
+    document.getElementById('btn-save-db-url')?.addEventListener('click', () => {
+      const val = (document.getElementById('inp-db-url').value || '').trim().replace(/\/+$/, '');
+      if (val && !val.startsWith('https://')) {
+        toast('URL must start with https://');
+        return;
+      }
+      localDbUrl = val;
+      try { localStorage.setItem(DB_URL_KEY, val); } catch (_) {}
+      if (val) {
+        startPolling();
+        pullFromCloud(false);
+        toast('Live Sync connected! ☁️');
+      } else {
+        clearInterval(pollTimer);
+        setSyncStatus('off');
+      }
+      render();
+      closeModal();
+    });
+    document.getElementById('btn-sync-now')?.addEventListener('click', () => {
+      pullFromCloud(false);
+    });
+    document.getElementById('btn-clear-db-url')?.addEventListener('click', () => {
+      localDbUrl = '';
+      try { localStorage.removeItem(DB_URL_KEY); } catch (_) {}
+      clearInterval(pollTimer);
+      setSyncStatus('off');
+      toast('Disconnected from Firebase.');
+      render();
+      closeModal();
+    });
+  }
+
+  async function sendHeadsUpText() {
+    const nextName = isGameOver(state) ? '' : state.p[currentPlayerIndex(state)];
+    const msg = isGameOver(state)
+      ? 'Cursed Cruise is finished! Open the app to see final scores and awards!'
+      : `Hey ${nextName}, it's your turn in Cursed Cruise! Open the app to play.`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'Cursed Cruise', text: msg });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    copyText(msg);
+    toast('Heads-up message copied! 💬');
+  }
+
   function openLeaderboardModal() {
     playTone('tap');
     const totalGames = familyStats.recorded.length;
@@ -2503,6 +2937,7 @@ button:disabled {
         saveLocal(state);
         updateHashSilent();
       }
+      if (isLiveEnabled()) pushLeaderboardToCloud(true);
       resetConfirmOpen = false;
       toast('Leaderboard reset for a new season! 🛳️');
       openLeaderboardModal();
@@ -2674,7 +3109,9 @@ button:disabled {
           <span>Cursed Cruise</span>
         </div>
         <div class="top-actions">
+          <button class="sync-pill ${isLiveEnabled() ? syncStatus : 'hidden'}" id="sync-status-pill" title="Live Sync Settings" aria-label="Live Sync Settings"><span class="sync-dot"></span><span>${syncStatus==='syncing'?'Syncing…':syncStatus==='offline'?'Offline':'Live'}</span></button>
           ${metaText ? `<span class="pill-meta">${esc(metaText)}</span>` : ''}
+          <button class="icon-btn" id="btn-sync-modal" title="Live Sync & Phone Setup" aria-label="Live Sync & Phone Setup">☁️</button>
           <button class="icon-btn" id="btn-leaderboard" title="Family Leaderboard" aria-label="Family Leaderboard">🏆</button>
           <button class="icon-btn" id="btn-photos" title="Custom Photos" aria-label="Custom Photos">📸</button>
           <button class="icon-btn" id="btn-sound" title="Toggle Sound" aria-label="Toggle Sound">${muted ? '🔇' : '🔊'}</button>
@@ -2698,12 +3135,25 @@ button:disabled {
     `).join('');
 
     return `
-      ${renderTopbar('Offline Ready')}
+      ${renderTopbar(isLiveEnabled() ? 'Cloud Sync' : 'Offline Ready')}
       <section class="hero">
         <div class="hero-emoji">🛳️</div>
         <h1>Cursed Cruise</h1>
         <p>Pack your sunscreen, hoard the soft-serve, and lovingly sabotage your family's dream vacation — one iMessage turn at a time.</p>
       </section>
+
+      ${isLiveEnabled() ? `
+        <section class="who-card">
+          <div class="section-label" style="margin-bottom:2px;">
+            <span>📱 Who's playing on this phone?</span>
+            <button class="mini-btn" id="btn-home-sync-now">🔄 Sync</button>
+          </div>
+          <div class="who-chips">
+            ${DEFAULT_NAMES.map(nm => `<button class="who-chip ${nameKey(myDeviceName)===nameKey(nm)?'active':''}" data-home-who="${esc(nm)}">${esc(nm)}</button>`).join('')}
+            <button class="who-chip ${myDeviceName==='__all__'?'active':''}" data-home-who="__all__">👥 Pass-and-Play</button>
+          </div>
+        </section>
+      ` : ''}
 
       <section class="panel">
         <div class="section-label">
@@ -2731,7 +3181,7 @@ button:disabled {
           <button class="btn btn-ocean" id="btn-start-demo">🤖 Solo Demo vs. Bots</button>
           <button class="btn btn-outline btn-sm" id="btn-home-leaderboard">🏆 Family Leaderboard${familyStats.recorded.length ? ` (${familyStats.recorded.length} match${familyStats.recorded.length===1?'':'es'})` : ''}</button>
           <button class="btn btn-outline btn-sm" id="btn-open-card-photos">📸 Custom Photos (Avatars &amp; Cards${Object.keys(localCardPhotos).length ? ' • ' + Object.keys(localCardPhotos).length : ''})</button>
-          ${saved ? `<button class="btn btn-outline btn-sm" id="btn-resume">↩️ Resume Last Saved Match (${saved.t}/${totalTurns(saved)} turns)</button>` : ''}
+          ${saved ? `<button class="btn btn-outline btn-sm" id="btn-resume">${isLiveEnabled() && !isSoloDemo(saved) ? '🟢 Join Live Match' : '↩️ Resume Saved Match'} (${saved.t}/${totalTurns(saved)} turns)</button>` : ''}
         </div>
       </section>
 
@@ -3044,29 +3494,62 @@ button:disabled {
         <div class="era-joke">${esc(era.j)}</div>
       </section>
 
-      ${botNow ? `
-        <div class="bot-banner">
-          <span>${PLAYER_EMOJIS[pIdx]}</span>
-          <span>${esc(state.p[pIdx])} is plotting vacation chaos…</span>
-        </div>
-      ` : `
-        <div class="turn-strip">
-          <div class="turn-who">
-            <span class="player-avatar" style="background:${PLAYER_BG[pIdx]};overflow:hidden;">${renderAvatarInner(state.p[pIdx], pIdx)}</span>
-            <div>
-              <strong>${esc(state.p[pIdx])}'s Turn</strong>
-              <span>Tap 1 card from your hand below</span>
+      ${(() => {
+        const liveNonSolo = isLiveEnabled() && !isSoloDemo(state);
+        const myKey = nameKey(myDeviceName);
+        const activeKey = nameKey(state.p[pIdx]);
+        const isMyTurn = !liveNonSolo || passPlayOverride || myDeviceName === '__all__' || !myDeviceName || myKey === activeKey;
+        if (botNow) {
+          return `
+            <div class="bot-banner">
+              <span>${PLAYER_EMOJIS[pIdx]}</span>
+              <span>${esc(state.p[pIdx])} is plotting vacation chaos…</span>
             </div>
+          `;
+        }
+        if (liveNonSolo && !myDeviceName) {
+          return `
+            <div class="who-card">
+              <div class="section-label" style="margin-bottom:2px;">📱 Who's playing on this phone?</div>
+              <div class="who-chips">
+                ${state.p.map(nm => `<button class="who-chip" data-play-who="${esc(nm)}">${esc(nm)}</button>`).join('')}
+                <button class="who-chip" data-play-who="__all__">👥 Pass-and-Play</button>
+              </div>
+            </div>
+          `;
+        }
+        if (!isMyTurn) {
+          return `
+            <div class="waiting-card">
+              <div style="font-size:38px;">⏳</div>
+              <h3>Waiting for ${esc(state.p[pIdx])}'s turn…</h3>
+              <p>You're checked in as <strong>${esc(myDeviceName)}</strong>. This screen updates automatically every few seconds!</p>
+              <div class="btn-stack">
+                <button class="btn btn-ocean btn-sm" id="btn-wait-refresh">🔄 Refresh Now</button>
+                <button class="btn btn-outline btn-sm" id="btn-wait-override">👥 Pass-and-Play / Override</button>
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="turn-strip">
+            <div class="turn-who">
+              <span class="player-avatar" style="background:${PLAYER_BG[pIdx]};overflow:hidden;">${renderAvatarInner(state.p[pIdx], pIdx)}</span>
+              <div>
+                <strong>${liveNonSolo && myKey === activeKey ? `🎉 It's your turn, ${esc(state.p[pIdx])}!` : `${esc(state.p[pIdx])}'s Turn`}</strong>
+                <span>Tap 1 card from your hand below</span>
+              </div>
+            </div>
+            <span class="pill-meta">${hand.length} in hand</span>
           </div>
-          <span class="pill-meta">${hand.length} in hand</span>
-        </div>
 
-        <div class="hand-grid">
-          ${hand.map((cid, idx) => renderCardHTML(CARDS[cid], selectedHandIdx === idx, idx)).join('')}
-        </div>
+          <div class="hand-grid">
+            ${hand.map((cid, idx) => renderCardHTML(CARDS[cid], selectedHandIdx === idx, idx)).join('')}
+          </div>
 
-        ${renderActionDrawer(pIdx)}
-      `}
+          ${renderActionDrawer(pIdx)}
+        `;
+      })()}
 
       <div class="section-label" style="margin-top:6px;">
         <span>Cruise Logs & Live Scores</span>
@@ -3087,19 +3570,33 @@ button:disabled {
       ${renderTopbar(`Era ${eraIdx+1}/3 • T${state.t+1}/${totalTurns(state)}`)}
       <section class="panel pass-hero">
         <div class="pass-icon">${move ? move.icon : '✅'}</div>
-        <h2 class="pass-title">Turn Complete!</h2>
-        <p class="pass-summary">${move ? esc(move.text) : 'Your move is locked in!'}</p>
-        <div class="next-pill">
-          <span>${PLAYER_EMOJIS[nextIdx]}</span>
-          <span>Next Up: ${esc(nextName)}</span>
-        </div>
-
-        <div class="btn-stack">
-          <button class="btn btn-primary" id="btn-share-turn">📤 Share Turn (iMessage)</button>
-          <button class="btn btn-outline" id="btn-copy-link">🔗 Copy Turn Link</button>
-          <button class="btn btn-soft btn-sm" id="btn-pass-play">Keep Playing Here (Pass-and-Play)</button>
-        </div>
-        <div class="link-meta" id="link-size-meta">${esc(linkPreview)}</div>
+        ${isLiveEnabled() && !isSoloDemo(state) ? `
+          <h2 class="pass-title">Turn Saved!</h2>
+          <p class="pass-summary">${move ? esc(move.text) : 'Your move is synced live!'}</p>
+          <div class="next-pill">
+            <span>${PLAYER_EMOJIS[nextIdx]}</span>
+            <span>Waiting for ${esc(nextName)}</span>
+          </div>
+          <div class="btn-stack">
+            <button class="btn btn-primary" id="btn-headsup-text">💬 Send Heads-Up Text</button>
+            <button class="btn btn-ocean" id="btn-back-live-table">👀 Back to Live Table</button>
+            <button class="btn btn-soft btn-sm" id="btn-pass-play">Keep Playing Here (Pass-and-Play)</button>
+          </div>
+          <div class="link-meta">Synced live — no long turn link needed!</div>
+        ` : `
+          <h2 class="pass-title">Turn Complete!</h2>
+          <p class="pass-summary">${move ? esc(move.text) : 'Your move is locked in!'}</p>
+          <div class="next-pill">
+            <span>${PLAYER_EMOJIS[nextIdx]}</span>
+            <span>Next Up: ${esc(nextName)}</span>
+          </div>
+          <div class="btn-stack">
+            <button class="btn btn-primary" id="btn-share-turn">📤 Share Turn (iMessage)</button>
+            <button class="btn btn-outline" id="btn-copy-link">🔗 Copy Turn Link</button>
+            <button class="btn btn-soft btn-sm" id="btn-pass-play">Keep Playing Here (Pass-and-Play)</button>
+          </div>
+          <div class="link-meta" id="link-size-meta">${esc(linkPreview)}</div>
+        `}
       </section>
 
       <div class="section-label">Standings Snapshot</div>
@@ -3204,6 +3701,8 @@ button:disabled {
 
     // Header
     byId('btn-help')?.addEventListener('click', openHowToModal);
+    byId('sync-status-pill')?.addEventListener('click', openSyncModal);
+    byId('btn-sync-modal')?.addEventListener('click', openSyncModal);
     byId('btn-leaderboard')?.addEventListener('click', () => { resetConfirmOpen = false; openLeaderboardModal(); });
     byId('btn-photos')?.addEventListener('click', () => openPhotoModal('avatars'));
     byId('btn-sound')?.addEventListener('click', () => {
@@ -3251,14 +3750,24 @@ button:disabled {
           });
         });
       });
+      byId('btn-home-sync-now')?.addEventListener('click', () => pullFromCloud(false));
+      document.querySelectorAll('[data-home-who]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setMyDeviceName(btn.dataset.homeWho);
+          toast(btn.dataset.homeWho === '__all__' ? 'Pass-and-Play selected!' : `Playing as ${btn.dataset.homeWho}! 📱`);
+          render();
+        });
+      });
       byId('btn-home-leaderboard')?.addEventListener('click', () => { resetConfirmOpen = false; openLeaderboardModal(); });
       byId('btn-open-card-photos')?.addEventListener('click', () => openPhotoModal('cards'));
       byId('btn-start-family')?.addEventListener('click', () => {
         playTone('play');
         const names = setupNames.slice(0, setupCount).map((n, i) => (n || '').trim() || `Player ${i+1}`);
         state = createGame(names, setupRounds, null);
+        state.u = Date.now();
         saveLocal(state);
         updateHashSilent();
+        if (isLiveEnabled()) pushGameToCloud(state);
         screen = 'play';
         expandedLogs = new Set();
         selectedHandIdx = null;
@@ -3314,6 +3823,17 @@ button:disabled {
         });
       });
 
+      document.querySelectorAll('[data-play-who]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setMyDeviceName(btn.dataset.playWho);
+          render();
+        });
+      });
+      byId('btn-wait-refresh')?.addEventListener('click', () => pullFromCloud(false));
+      byId('btn-wait-override')?.addEventListener('click', () => {
+        passPlayOverride = true;
+        render();
+      });
       byId('btn-cancel-card')?.addEventListener('click', () => {
         selectedHandIdx = null; selectedTargetIdx = null; actionPickA = null; actionPickB = null; render();
       });
@@ -3375,10 +3895,18 @@ button:disabled {
     }
 
     if (screen === 'pass') {
+      byId('btn-headsup-text')?.addEventListener('click', sendHeadsUpText);
+      byId('btn-back-live-table')?.addEventListener('click', () => {
+        playTone('tap');
+        passPlayOverride = false;
+        screen = 'play';
+        render();
+      });
       byId('btn-share-turn')?.addEventListener('click', shareTurn);
       byId('btn-copy-link')?.addEventListener('click', copyTurnLink);
       byId('btn-pass-play')?.addEventListener('click', () => {
         playTone('tap');
+        passPlayOverride = true;
         screen = 'play';
         render();
       });
@@ -3398,8 +3926,10 @@ button:disabled {
       byId('btn-play-again')?.addEventListener('click', () => {
         playTone('play');
         state = createGame(state.p.slice(), state.r, state.a ? state.a.slice() : null);
+        state.u = Date.now();
         saveLocal(state);
         updateHashSilent();
+        if (isLiveEnabled() && !isSoloDemo(state)) pushGameToCloud(state);
         screen = 'play';
         expandedLogs = new Set();
         render();
@@ -3432,6 +3962,10 @@ button:disabled {
       } catch (err) {
         toast('Could not read turn link — starting fresh.');
       }
+    }
+    if (isLiveEnabled()) {
+      startPolling();
+      pullFromCloud(true);
     }
     render();
   }
