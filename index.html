@@ -1343,6 +1343,327 @@ button:disabled {
   margin: 6px 0 8px;
 }
 
+
+/* ==================== POLISH PREVIEW UPGRADES ==================== */
+/* Demo Toolbar */
+.demo-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 10px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, #0f172a, #1e293b);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
+}
+.demo-strip-label {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7dd3fc;
+  width: 100%;
+  text-align: center;
+  margin-bottom: 2px;
+}
+.demo-btn {
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.14);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  border: 1px solid rgba(255,255,255,0.18);
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+.demo-btn:active { transform: scale(0.94); background: rgba(255,255,255,0.28); }
+.demo-btn.hot { background: linear-gradient(135deg, #f97316, #e11d48); border-color: transparent; }
+.demo-btn.gold { background: linear-gradient(135deg, #f59e0b, #ca8a04); border-color: transparent; }
+
+/* Card deal/flip entrance animation */
+@keyframes cardDealIn {
+  0%   { opacity: 0; transform: translateY(22px) rotateY(-65deg) scale(0.88); }
+  65%  { opacity: 1; transform: translateY(-4px) rotateY(8deg) scale(1.02); }
+  100% { opacity: 1; transform: translateY(0) rotateY(0) scale(1); }
+}
+.game-card.deal-in {
+  animation: cardDealIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.game-card.deal-in:nth-child(2) { animation-delay: 0.06s; }
+.game-card.deal-in:nth-child(3) { animation-delay: 0.12s; }
+.game-card.deal-in:nth-child(4) { animation-delay: 0.18s; }
+.game-card.deal-in:nth-child(5) { animation-delay: 0.24s; }
+
+/* Shimmering Foil / Power-Up Card */
+@keyframes foilSweep {
+  0%   { transform: translateX(-140%) skewX(-22deg); }
+  55%, 100% { transform: translateX(220%) skewX(-22deg); }
+}
+.game-card.foil {
+  box-shadow: 0 8px 22px rgba(202, 138, 4, 0.28), 0 0 0 2px #f59e0b;
+}
+.game-card.foil::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.52), rgba(254,240,138,0.35), transparent);
+  pointer-events: none;
+  animation: foilSweep 3.2s ease-in-out infinite;
+}
+
+/* Tactile Screen Shake */
+@keyframes screenShake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  12% { transform: translate3d(-7px, 3px, 0) rotate(-0.6deg); }
+  24% { transform: translate3d(7px, -3px, 0) rotate(0.6deg); }
+  36% { transform: translate3d(-6px, -2px, 0) rotate(-0.4deg); }
+  48% { transform: translate3d(6px, 2px, 0) rotate(0.4deg); }
+  62% { transform: translate3d(-4px, 1px, 0); }
+  76% { transform: translate3d(4px, -1px, 0); }
+}
+.app.shaking {
+  animation: screenShake 0.48s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+/* Dramatic Splash Banner Overlay */
+.splash-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  padding: 20px;
+}
+.splash-card {
+  background: linear-gradient(135deg, #be123c, #e11d48 55%, #f97316);
+  color: #fff;
+  padding: 18px 24px;
+  border-radius: 22px;
+  text-align: center;
+  box-shadow: 0 18px 48px rgba(190, 18, 60, 0.45);
+  border: 3px solid rgba(255,255,255,0.45);
+  max-width: 340px;
+  animation: splashPop 1.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.splash-card.era {
+  background: linear-gradient(135deg, #0c4a6e, #0284c7 60%, #0d9488);
+  box-shadow: 0 18px 48px rgba(2, 132, 199, 0.42);
+}
+@keyframes splashPop {
+  0%   { opacity: 0; transform: scale(0.55) translateY(20px); }
+  18%  { opacity: 1; transform: scale(1.06) translateY(0); }
+  30%  { opacity: 1; transform: scale(1); }
+  80%  { opacity: 1; transform: scale(1) translateY(0); }
+  100% { opacity: 0; transform: scale(0.92) translateY(-18px); }
+}
+
+/* Floating Score Popup */
+.float-pop {
+  position: fixed;
+  left: 50%;
+  top: 42%;
+  z-index: 160;
+  pointer-events: none;
+  font-size: 38px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  text-shadow: 0 4px 16px rgba(0,0,0,0.28);
+  animation: floatUpFade 1.15s ease-out forwards;
+}
+.float-pop.pos { color: #16a34a; }
+.float-pop.neg { color: #e11d48; }
+@keyframes floatUpFade {
+  0%   { opacity: 0; transform: translate(-50%, 16px) scale(0.6); }
+  20%  { opacity: 1; transform: translate(-50%, -6px) scale(1.18); }
+  100% { opacity: 0; transform: translate(-50%, -78px) scale(0.98); }
+}
+
+/* Captain's Log Ticker & Reactions */
+.captains-log {
+  background: rgba(255,255,255,0.95);
+  border: 1.5px solid #cbd5e1;
+  border-radius: 16px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-sm);
+}
+.cl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ocean-deep);
+  margin-bottom: 6px;
+}
+.cl-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.cl-line {
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cl-line.latest {
+  color: var(--ink);
+  font-weight: 800;
+}
+.rx-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.rx-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  border: 1.5px solid #e2e8f0;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink);
+  transition: transform 0.14s ease, background 0.15s ease;
+}
+.rx-btn:active { transform: scale(1.22); background: #e0f2fe; border-color: #7dd3fc; }
+.rx-count { font-size: 11.5px; color: var(--ocean-deep); font-variant-numeric: tabular-nums; }
+
+/* Nautical Header Shimmer */
+.topbar {
+  background: linear-gradient(120deg, rgba(255,255,255,0.92) 0%, rgba(224,242,254,0.92) 50%, rgba(255,255,255,0.92) 100%);
+  background-size: 200% 100%;
+  animation: headerShimmer 8s ease-in-out infinite;
+}
+@keyframes headerShimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* Rolling Ocean Wave Footer */
+.wave-stage {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44px;
+  pointer-events: none;
+  z-index: 5;
+  overflow: hidden;
+  opacity: 0.72;
+}
+.wave-track {
+  display: flex;
+  width: 200%;
+  height: 100%;
+  animation: waveSlide 12s linear infinite;
+}
+.wave-track svg { width: 50%; height: 100%; flex-shrink: 0; }
+@keyframes waveSlide {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* Grand Finale 1st / 2nd / 3rd Podium */
+.podium-wrap {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+  margin: 14px 0 6px;
+  padding-top: 8px;
+}
+.pod-col {
+  flex: 1;
+  max-width: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.pod-av {
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  border: 3px solid rgba(255,255,255,0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  overflow: hidden;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.2);
+  margin-bottom: 5px;
+  background: #fff;
+}
+.pod-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pod-name { font-size: 13px; font-weight: 900; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,0.25); }
+.pod-pts { font-size: 11.5px; font-weight: 800; color: rgba(255,255,255,0.95); margin-bottom: 5px; }
+.pod-step {
+  width: 100%;
+  border-radius: 14px 14px 6px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 900;
+  color: #fff;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.35);
+}
+.pod-step.p1 { height: 76px; background: linear-gradient(180deg, #fbbf24, #d97706); }
+.pod-step.p2 { height: 56px; background: linear-gradient(180deg, #cbd5e1, #64748b); }
+.pod-step.p3 { height: 42px; background: linear-gradient(180deg, #fdba74, #c2410c); }
+
+.meanest-card {
+  background: linear-gradient(135deg, #4c0519 0%, #9f1239 100%);
+  color: #fff;
+  border-radius: 16px;
+  padding: 13px 14px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 10px 22px rgba(159, 18, 57, 0.25);
+}
+.meanest-card strong { display: block; font-size: 14.5px; margin-bottom: 2px; }
+.meanest-card small { display: block; font-size: 12px; color: #fecdd3; line-height: 1.3; }
+.meanest-thumb {
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(255,255,255,0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  flex-shrink: 0;
+}
+.meanest-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Confetti Canvas */
+#confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 140;
+}
+
 .footer-note {
   text-align: center;
   font-size: 11.5px;
@@ -1357,6 +1678,14 @@ button:disabled {
 <div class="app" id="app"></div>
 <div id="modal-root"></div>
 <div id="toast-root"></div>
+<div id="fx-root"></div>
+<canvas id="confetti-canvas"></canvas>
+<div class="wave-stage" aria-hidden="true">
+  <div class="wave-track">
+    <svg viewBox="0 0 1200 60" preserveAspectRatio="none"><path d="M0,32 C150,58 350,6 600,32 C850,58 1050,6 1200,32 L1200,60 L0,60 Z" fill="rgba(14,165,233,0.22)"/><path d="M0,42 C200,18 400,58 600,42 C800,18 1000,58 1200,42 L1200,60 L0,60 Z" fill="rgba(2,132,199,0.25)"/></svg>
+    <svg viewBox="0 0 1200 60" preserveAspectRatio="none"><path d="M0,32 C150,58 350,6 600,32 C850,58 1050,6 1200,32 L1200,60 L0,60 Z" fill="rgba(14,165,233,0.22)"/><path d="M0,42 C200,18 400,58 600,42 C800,18 1000,58 1200,42 L1200,60 L0,60 Z" fill="rgba(2,132,199,0.25)"/></svg>
+  </div>
+</div>
 
 <script>
 (() => {
@@ -2143,6 +2472,15 @@ button:disabled {
         play(659, 0.12, 0.14, 'triangle', 0.12);
         play(784, 0.24, 0.16, 'triangle', 0.12);
         play(1046, 0.38, 0.35, 'triangle', 0.13);
+      } else if (type === 'horn') {
+        // Warm cruise ship foghorn (deep layered chord)
+        play(130.8, 0, 0.72, 'sawtooth', 0.06, 128);
+        play(164.8, 0, 0.72, 'triangle', 0.07, 162);
+        play(196.0, 0, 0.72, 'sine', 0.06, 193);
+      } else if (type === 'era') {
+        play(392, 0, 0.14, 'triangle', 0.11);
+        play(523, 0.1, 0.14, 'triangle', 0.11);
+        play(659, 0.2, 0.24, 'triangle', 0.12);
       } else if (type === 'tap') {
         play(620, 0, 0.05, 'sine', 0.05);
       }
@@ -2511,7 +2849,58 @@ button:disabled {
     if (hand.length < 4) hand.push(drawOne(state));
 
     state.m = moveMeta;
+    const prevEraIdx = currentEraIndex(state);
+    const fmtMove = formatLastMove(state);
+    if (fmtMove) pushCaptainLog(state, fmtMove.text, fmtMove.icon);
+
+    // Track "Meanest Move of the Cruise"
+    if (card.c === 'curse') {
+      const pen = Math.abs(card.p);
+      if (!state.mean || pen >= Math.abs(state.mean.penalty || 0)) {
+        state.mean = {
+          actor: state.p[pIdx],
+          target: state.p[opts.targetIdx] || 'Everyone',
+          cardId: card.id,
+          cardName: card.n,
+          penalty: card.p
+        };
+      }
+    } else if (card.act === 'piano') {
+      if (!state.mean || 4 >= Math.abs(state.mean.penalty || 0)) {
+        state.mean = {
+          actor: state.p[pIdx],
+          target: 'Everyone else',
+          cardId: card.id,
+          cardName: card.n,
+          penalty: -2
+        };
+      }
+    }
+
+    // Dramatic juice cues
+    if (card.act === 'piano') {
+      triggerShake();
+      showFloatPop('-2 ALL', true);
+      showSplashBanner('🎹', 'ATRIUM PIANO TAKEOVER!', `${state.p[pIdx]} cleared the room! Everybody else -2 pts!`, 'curse');
+      sound = 'horn';
+    } else if (card.c === 'curse') {
+      triggerShake();
+      showFloatPop(`${card.p}`, true);
+      showSplashBanner(card.e, `${card.n}!`, `${state.p[pIdx]} dumped it on ${state.p[opts.targetIdx]}!`, 'curse');
+    } else if (card.p > 0) {
+      showFloatPop(`+${card.p}`, false);
+    }
+
     state.t += 1;
+    const newEraIdx = currentEraIndex(state);
+    if (newEraIdx > prevEraIdx && !isGameOver(state)) {
+      setTimeout(() => {
+        playTone('horn');
+        const nextEra = ERAS[state.e[newEraIdx]];
+        showSplashBanner(nextEra.e, `Era ${newEraIdx+1}: ${nextEra.n}`, nextEra.r, 'era');
+      }, 650);
+    }
+    dealAnimFlag = true;
     selectedHandIdx = null;
     selectedTargetIdx = null;
     actionPickA = null;
@@ -2524,6 +2913,7 @@ button:disabled {
       playTone('win');
       screen = 'end';
       updateHashSilent();
+      setTimeout(() => launchConfetti(3800), 120);
       if (!isSoloDemo(state)) {
         pushGameToCloud(state);
         if (newlyRecorded) pushLeaderboardToCloud(false);
@@ -3101,6 +3491,127 @@ button:disabled {
   }
 
   // ==================== RENDERING ====================
+  // ==================== POLISH FX HELPERS ====================
+  let dealAnimFlag = true;
+
+  function triggerShake() {
+    const app = document.getElementById('app');
+    if (!app) return;
+    app.classList.remove('shaking');
+    void app.offsetWidth;
+    app.classList.add('shaking');
+    setTimeout(() => app.classList.remove('shaking'), 520);
+  }
+
+  function showFloatPop(text, isNeg = false) {
+    const fx = document.getElementById('fx-root');
+    if (!fx) return;
+    const el = document.createElement('div');
+    el.className = `float-pop ${isNeg ? 'neg' : 'pos'}`;
+    el.textContent = text;
+    fx.appendChild(el);
+    setTimeout(() => el.remove(), 1200);
+  }
+
+  function showSplashBanner(icon, title, sub, kind = 'curse') {
+    const fx = document.getElementById('fx-root');
+    if (!fx) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'splash-overlay';
+    wrap.innerHTML = `<div class="splash-card ${kind}">
+      <div style="font-size:38px;line-height:1.1;">${icon}</div>
+      <div style="font-size:19px;font-weight:900;margin-top:4px;">${esc(title)}</div>
+      <div style="font-size:12.5px;opacity:0.95;margin-top:3px;">${esc(sub)}</div>
+    </div>`;
+    fx.appendChild(wrap);
+    setTimeout(() => wrap.remove(), 1700);
+  }
+
+  let confettiAnimId = null;
+  function launchConfetti(durationMs = 3400) {
+    const canvas = document.getElementById('confetti-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const resize = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    };
+    resize();
+    const colors = ['#fbbf24', '#f97316', '#e11d48', '#0284c7', '#10b981', '#a855f7', '#fef08a'];
+    const pieces = Array.from({ length: 110 }, () => ({
+      x: Math.random() * canvas.width,
+      y: -20 - Math.random() * canvas.height * 0.4,
+      r: 5 + Math.random() * 6,
+      vx: (Math.random() - 0.5) * 3.8,
+      vy: 2.6 + Math.random() * 4.2,
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 0.2,
+      c: colors[Math.floor(Math.random() * colors.length)]
+    }));
+    const endAt = Date.now() + durationMs;
+    cancelAnimationFrame(confettiAnimId);
+    const frame = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      let active = 0;
+      for (const p of pieces) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vrot;
+        if (p.y < canvas.height + 24) active++;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.c;
+        ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 0.65);
+        ctx.restore();
+      }
+      if (Date.now() < endAt && active > 0) {
+        confettiAnimId = requestAnimationFrame(frame);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    };
+    frame();
+  }
+
+  function pushCaptainLog(s, text, icon) {
+    if (!s) return;
+    if (!Array.isArray(s.log)) s.log = [];
+    s.log.unshift({ i: icon || '🛳️', t: text });
+    s.log = s.log.slice(0, 4);
+    // Reset reactions on each brand new move (hook ready for Firebase /cursed-cruise/reactions.json)
+    s.rx = { laugh: 0, skull: 0, ship: 0, horn: 0 };
+  }
+
+  function renderCaptainsLog() {
+    if (!state) return '';
+    const feed = Array.isArray(state.log) && state.log.length ? state.log : (formatLastMove(state) ? [{ i: formatLastMove(state).icon, t: formatLastMove(state).text }] : []);
+    if (!feed.length) return '';
+    const rx = state.rx || { laugh: 0, skull: 0, ship: 0, horn: 0 };
+    return `
+      <section class="captains-log" aria-label="Captain's Log">
+        <div class="cl-head">
+          <span>📜 Captain's Log</span>
+          <span style="color:var(--muted);font-weight:700;">Live Reactions</span>
+        </div>
+        <div class="cl-feed">
+          ${feed.slice(0, 3).map((item, idx) => `
+            <div class="cl-line ${idx===0?'latest':''}">
+              <span>${item.i}</span>
+              <span>${esc(item.t)}</span>
+            </div>
+          `).join('')}
+        </div>
+        <div class="rx-bar">
+          <button class="rx-btn" data-rx="laugh">😂 <span class="rx-count">${rx.laugh||0}</span></button>
+          <button class="rx-btn" data-rx="skull">💀 <span class="rx-count">${rx.skull||0}</span></button>
+          <button class="rx-btn" data-rx="ship">🛳️ <span class="rx-count">${rx.ship||0}</span></button>
+          <button class="rx-btn" data-rx="horn">📯 <span class="rx-count">${rx.horn||0}</span></button>
+        </div>
+      </section>
+    `;
+  }
+
   function renderTopbar(metaText) {
     return `
       <header class="topbar">
@@ -3135,7 +3646,7 @@ button:disabled {
     `).join('');
 
     return `
-      ${renderTopbar(isLiveEnabled() ? 'Cloud Sync' : 'Offline Ready')}
+      ${renderTopbar(isLiveEnabled() ? 'Live Sync' : 'Offline Ready')}
       <section class="hero">
         <div class="hero-emoji">🛳️</div>
         <h1>Cursed Cruise</h1>
@@ -3197,7 +3708,7 @@ button:disabled {
     const cat = CATS[card.c];
     const ptsLabel = card.c === 'action' ? 'ACT' : (card.p > 0 ? `+${card.p}` : `${card.p}`);
     return `
-      <button class="game-card ${isSelected ? 'selected' : ''}"
+      <button class="game-card ${isSelected ? 'selected' : ''} ${dealAnimFlag ? 'deal-in' : ''} ${(card.p >= 4 || card.id === 51 || card.act === 'piano') ? 'foil' : ''}"
         style="--cat-color:${cat.color};--cat-bg:${cat.bg};"
         data-hand="${handIdx}">
         <div class="card-ribbon">
@@ -3477,12 +3988,7 @@ button:disabled {
 
     return `
       ${renderTopbar(`Era ${eraIdx+1}/3 • T${state.t+1}/${totalT}`)}
-      ${last ? `
-        <div class="last-move">
-          <span class="last-move-icon">${last.icon}</span>
-          <span>${esc(last.text)}</span>
-        </div>
-      ` : ''}
+      ${renderCaptainsLog()}
 
       <section class="era-card">
         <div class="era-top">
@@ -3630,11 +4136,43 @@ button:disabled {
     return `
       ${renderTopbar('Final Scores')}
       <section class="podium-banner">
-        <div style="font-size:44px;">👑</div>
+        <div style="font-size:11px;font-weight:900;letter-spacing:0.1em;text-transform:uppercase;opacity:0.9;">🎉 Grand Finale Podium</div>
         <h2>${esc(winner.name)} Wins the Cruise!</h2>
-        <div style="font-size:15px;font-weight:700;opacity:0.95;">${winner.sc.total} pts • We survived the voyage!</div>
-        <div class="lb-recorded-badge">${(state.a && state.a.some(Boolean)) ? '🤖 Solo Demo — not counted in W–L' : '🏆 Logged to Family W–L Leaderboard'}</div>
+        <div class="podium-wrap">
+          ${ranked[1] ? `
+            <div class="pod-col">
+              <div class="pod-av">${renderAvatarInner(ranked[1].name, ranked[1].i)}</div>
+              <div class="pod-name">${esc(ranked[1].name)}</div>
+              <div class="pod-pts">${ranked[1].sc.total} pts</div>
+              <div class="pod-step p2">2</div>
+            </div>` : ''}
+          <div class="pod-col">
+            <div style="font-size:22px;margin-bottom:-4px;">👑</div>
+            <div class="pod-av" style="width:56px;height:56px;border-color:#fef08a;">${renderAvatarInner(winner.name, winner.i)}</div>
+            <div class="pod-name">${esc(winner.name)}</div>
+            <div class="pod-pts">${winner.sc.total} pts</div>
+            <div class="pod-step p1">1</div>
+          </div>
+          ${ranked[2] ? `
+            <div class="pod-col">
+              <div class="pod-av">${renderAvatarInner(ranked[2].name, ranked[2].i)}</div>
+              <div class="pod-name">${esc(ranked[2].name)}</div>
+              <div class="pod-pts">${ranked[2].sc.total} pts</div>
+              <div class="pod-step p3">3</div>
+            </div>` : ''}
+        </div>
+        <div class="lb-recorded-badge">${isSoloDemo(state) ? "🤖 Solo Demo — not counted in W–L" : "🏆 Logged to Family W–L Leaderboard"}</div>
       </section>
+      ${state.mean ? `
+        <div class="meanest-card">
+          <div class="meanest-thumb">${getCardPhotoSrc(state.mean.cardId) ? `<img src="${getCardPhotoSrc(state.mean.cardId)}" alt="${esc(state.mean.cardName)}">` : (CARDS[state.mean.cardId]?.e || '😈')}</div>
+          <div>
+            <div style="font-size:10px;font-weight:900;letter-spacing:0.08em;text-transform:uppercase;color:#fda4af;">Meanest Move of the Cruise</div>
+            <strong>${esc(state.mean.actor)} hit ${esc(state.mean.target)} with "${esc(state.mean.cardName)}"!</strong>
+            <small>${state.mean.penalty} pts of pure vacation chaos.</small>
+          </div>
+        </div>
+      ` : ''}
 
       <section class="era-card" style="background:linear-gradient(135deg,#be123c,#e11d48);">
         <div class="era-top"><span class="era-badge">Disembarkation Disaster</span></div>
@@ -3643,6 +4181,7 @@ button:disabled {
         <div class="era-joke">${esc(dis.j)}</div>
       </section>
 
+      ${renderCaptainsLog()}
       <div class="award-grid">
         ${awards.map(a => `
           <div class="award-card">
@@ -3694,6 +4233,7 @@ button:disabled {
     else if (screen === 'pass') app.innerHTML = renderPass();
     else if (screen === 'end') app.innerHTML = renderEnd();
     bindEvents();
+    dealAnimFlag = false;
   }
 
   function bindEvents() {
@@ -3701,6 +4241,20 @@ button:disabled {
 
     // Header
     byId('btn-help')?.addEventListener('click', openHowToModal);
+    document.querySelectorAll('[data-rx]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!state) return;
+        if (!state.rx) state.rx = { laugh: 0, skull: 0, ship: 0, horn: 0 };
+        const k = btn.dataset.rx;
+        state.rx[k] = (state.rx[k] || 0) + 1;
+        playTone('tap');
+        saveLocal(state);
+        if (isLiveEnabled() && !isSoloDemo(state)) {
+          pushGameToCloud(state);
+        }
+        render();
+      });
+    });
     byId('sync-status-pill')?.addEventListener('click', openSyncModal);
     byId('btn-sync-modal')?.addEventListener('click', openSyncModal);
     byId('btn-leaderboard')?.addEventListener('click', () => { resetConfirmOpen = false; openLeaderboardModal(); });
