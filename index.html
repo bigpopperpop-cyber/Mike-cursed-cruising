@@ -1816,6 +1816,187 @@ button:disabled {
   gap: 8px;
 }
 
+
+/* ==================== AFTER-HOURS 17+ THEME & UI ==================== */
+body.theme-dark {
+  --ink: #f1f5f9;
+  --muted: #94a3b8;
+  --card-bg: #102138;
+  --line: rgba(148, 163, 184, 0.22);
+  --ocean-deep: #7dd3fc;
+  --ocean-dark: #38bdf8;
+  color: #f1f5f9;
+  background:
+    radial-gradient(circle at 15% 10%, rgba(244, 63, 94, 0.18), transparent 40%),
+    radial-gradient(circle at 85% 18%, rgba(245, 158, 11, 0.16), transparent 38%),
+    linear-gradient(180deg, #071324 0%, #0f2544 48%, #1e1633 100%);
+}
+body.theme-dark .topbar {
+  background: linear-gradient(120deg, rgba(7,19,36,0.92), rgba(20,38,68,0.92), rgba(30,22,51,0.92));
+  border-bottom-color: rgba(125,211,252,0.18);
+}
+body.theme-dark .brand { color: #f8fafc; }
+body.theme-dark .icon-btn { background: rgba(255,255,255,0.1); color: #e2e8f0; }
+body.theme-dark .panel,
+body.theme-dark .turn-strip,
+body.theme-dark .log-card,
+body.theme-dark .action-drawer,
+body.theme-dark .captains-log,
+body.theme-dark .who-card,
+body.theme-dark .rank-row,
+body.theme-dark .award-card,
+body.theme-dark .modal-box {
+  background: rgba(15, 30, 52, 0.88);
+  border-color: rgba(148, 163, 184, 0.22);
+  color: #f1f5f9;
+  backdrop-filter: blur(12px);
+}
+body.theme-dark .log-details,
+body.theme-dark .breakdown-grid,
+body.theme-dark .mini-pick,
+body.theme-dark .target-chip,
+body.theme-dark .seg-btn,
+body.theme-dark .rx-btn,
+body.theme-dark .who-chip,
+body.theme-dark .count-pill,
+body.theme-dark .player-input {
+  background: rgba(255,255,255,0.06);
+  border-color: rgba(148,163,184,0.25);
+  color: #f1f5f9;
+}
+body.theme-dark .seg-btn.active {
+  background: rgba(14, 165, 233, 0.22);
+  border-color: #38bdf8;
+  color: #e0f2fe;
+}
+body.theme-dark .card-body {
+  background: linear-gradient(180deg, rgba(16,33,56,0.98) 0%, rgba(15,23,42,0.98) 100%);
+}
+body.theme-dark .card-name { color: #f8fafc; }
+body.theme-dark .card-joke { color: #cbd5e1; }
+body.theme-dark .card-tag { background: rgba(255,255,255,0.08); color: #fde68a; border-color: rgba(255,255,255,0.12); }
+body.theme-dark .tiny-chip { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.12); }
+body.theme-dark .btn-outline { background: rgba(255,255,255,0.06); border-color: rgba(56,189,248,0.45); color: #e0f2fe; }
+body.theme-dark .btn-soft { background: rgba(255,255,255,0.1); color: #e2e8f0; }
+body.theme-dark .photo-note { background: rgba(14,165,233,0.12); border-color: rgba(56,189,248,0.3); color: #bae6fd; }
+body.theme-dark .rules-tip { background: rgba(245,158,11,0.16); border-color: rgba(251,191,36,0.4); color: #fef08a; }
+body.theme-dark .h2h-row { background: rgba(255,255,255,0.06); border-color: rgba(148,163,184,0.2); }
+body.theme-dark .h2h-names { color: #f8fafc; }
+body.theme-dark .lb-table tr.top-row td { background: rgba(245,158,11,0.15); }
+body.theme-dark .rank-row.first { background: linear-gradient(180deg, rgba(245,158,11,0.18), rgba(15,30,52,0.9)); border-color: #f59e0b; }
+body.theme-dark .hero {
+  background: linear-gradient(155deg, #1e1b4b 0%, #7c2d12 58%, #be123c 100%);
+  box-shadow: 0 14px 36px rgba(190, 18, 60, 0.35);
+}
+
+/* Secret Quest & Sail & Sign Credits Bar */
+.perk-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.perk-card {
+  border-radius: 14px;
+  padding: 9px 10px;
+  background: rgba(255,255,255,0.92);
+  border: 1.5px solid #bae6fd;
+  font-size: 12px;
+  line-height: 1.25;
+}
+body.theme-dark .perk-card {
+  background: rgba(30,41,59,0.82);
+  border-color: rgba(125,211,252,0.28);
+  color: #f1f5f9;
+}
+.perk-card strong { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: #f59e0b; margin-bottom: 2px; }
+.credit-dots { font-size: 14px; letter-spacing: 2px; }
+.shield-btn {
+  margin-top: 5px;
+  padding: 5px 8px;
+  border-radius: 9px;
+  background: #0284c7;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  width: 100%;
+}
+.shield-btn.armed { background: #059669; }
+.dd-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1.5px solid #fbbf24;
+  background: rgba(245,158,11,0.12);
+  margin: 8px 0;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.dd-toggle.on {
+  background: linear-gradient(90deg, #d97706, #f59e0b);
+  color: #fff;
+}
+.impact-preview {
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(16,185,129,0.12);
+  color: #059669;
+  margin-bottom: 8px;
+  text-align: center;
+}
+body.theme-dark .impact-preview { color: #6ee7b7; background: rgba(16,185,129,0.18); }
+.impact-preview.neg { color: #e11d48; background: rgba(225,29,72,0.12); }
+body.theme-dark .impact-preview.neg { color: #fda4af; background: rgba(225,29,72,0.2); }
+
+/* Final Folio Cruise Bill Receipt */
+.folio-receipt {
+  background: #fffdf7 !important;
+  color: #0f172a !important;
+  border: 2px dashed #94a3b8;
+  border-radius: 10px;
+  padding: 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  margin-bottom: 14px;
+  box-shadow: 0 10px 26px rgba(0,0,0,0.18);
+}
+.folio-head {
+  text-align: center;
+  border-bottom: 1.5px dashed #94a3b8;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+}
+.folio-head strong { display: block; font-size: 15px; letter-spacing: 0.04em; }
+.folio-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 0;
+  border-bottom: 1px dotted #e2e8f0;
+}
+.folio-row.total {
+  border-top: 1.5px solid #0f172a;
+  border-bottom: none;
+  margin-top: 6px;
+  padding-top: 6px;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+/* Hand Fan polish on slightly wider screens */
+@media (min-width: 480px) {
+  .hand-grid .game-card:nth-child(1) { transform: rotate(-1.2deg); }
+  .hand-grid .game-card:nth-child(2) { transform: rotate(1.1deg); }
+  .hand-grid .game-card:nth-child(3) { transform: rotate(-0.8deg); }
+  .hand-grid .game-card:nth-child(4) { transform: rotate(1deg); }
+  .hand-grid .game-card.selected { transform: translateY(-6px) rotate(0deg) scale(1.02); }
+}
+
 .footer-note {
   text-align: center;
   font-size: 11.5px;
@@ -1845,6 +2026,7 @@ button:disabled {
 
   // ==================== FIREBASE LIVE SYNC CONFIG ====================
   const FIREBASE_DB_URL = "https://orcs-vs-humans-mobile-default-rtdb.firebaseio.com"; // Dedicated /cursed-cruise/ namespace
+  const DEMO_SANDBOX = false;
 
   // ==================== DATA: CATEGORIES ====================
   const CATS = {
@@ -1928,7 +2110,26 @@ button:disabled {
     { id:48, n:'Sneaky Sabotage',        c:'curse',  p:-3, e:'👀', j:'Peeking over the deck chair right before swiping your towel animal!', t:'Play on another player' },
     { id:49, n:'Atrium Piano Takeover',  c:'action', p:0,  e:'🎹', j:'Nobody asked for the 14-minute solo. Everybody covers their ears.', t:'Action: All others lose -2 pts', act:'piano' },
     { id:50, n:'Caught Mid-Blink',       c:'curse',  p:-3, e:'😑', j:'6:10 AM at the Lido coffee line. No comments, please.', t:'Play on another player' },
-    { id:51, n:'Duty-Free Jackpot',      c:'buffet', p:3,  e:'🥥', j:"Port-day math: buying two saves money, so technically it's free.", t:'+2 per other Buffet & Bar card', b:'perOtherBuf2' }
+    { id:51, n:'Duty-Free Jackpot',      c:'buffet', p:3,  e:'🥥', j:"Port-day math: buying two saves money, so technically it's free.", t:'+2 per other Buffet & Bar card', b:'perOtherBuf2' },
+    // After-Hours 17+ Pack (52..69)
+    { id:52, n:'Drink Package Math',     c:'buffet', p:4,  e:'🍸', j:"Had 11 drinks before noon just to 'break even.'", t:'+1 per other Buffet card', b:'perOtherBuf', ah:1 },
+    { id:53, n:'2 AM Pizza Line Truce',  c:'buffet', p:3,  e:'🍕', j:'Made a lifelong pact with strangers over pepperoni.', t:'Peak late-night solidarity', ah:1 },
+    { id:54, n:'All-You-Can-Eat Regret', c:'curse',  p:-2, e:'🦀', j:"Went back for 'just one more crab leg' twice.", t:'Play on another player', ah:1 },
+    { id:55, n:'Buffet Tray Confidence', c:'buffet', p:3,  e:'⚖️', j:'Carried 4 plates, 2 drinks, zero wobble.', t:'+1 per Deck card', b:'perDeck', ah:1 },
+    { id:56, n:'Casino ATM Walk',        c:'curse',  p:-3, e:'🏧', j:"The fee alone could've bought two shore tacos.", t:'Play on another player', ah:1 },
+    { id:57, n:'Wi-Fi Package Regret',   c:'curse',  p:-2, e:'📶', j:'Paid $28/day to watch one blurry meme load.', t:'Play on another player', ah:1 },
+    { id:58, n:'Balcony Bluetooth',      c:'curse',  p:-2, e:'🔊', j:'Their playlist started at 11:45 PM. Loud.', t:'Play on another player', ah:1 },
+    { id:59, n:'Questionable Excursion', c:'shore',  p:3,  e:'🚤', j:'No liability waiver. Best story of the decade.', t:'+1 per other Shore card', b:'perOtherShore', ah:1 },
+    { id:60, n:'Karaoke Liquid Courage', c:'flex',   p:5,  e:'🎤', j:'Nailed the high note on pure vacation delusion.', t:'Encore demanded', ah:1 },
+    { id:61, n:'Patch Roulette',         c:'curse',  p:-2, e:'🩹', j:'Zero seasickness. Zero memory of Tuesday.', t:'Play on another player', ah:1 },
+    { id:62, n:'Photo Hostage',          c:'curse',  p:-2, e:'📸', j:'Formal night took 19 poses. None look human.', t:'Play on another player', ah:1 },
+    { id:63, n:'Hot Tub Philosophy',     c:'deck',   p:3,  e:'🫧', j:'Solved global finance with a retired dentist.', t:'+1 per Flex card', b:'perFlex', ah:1 },
+    { id:64, n:'Lost Keycard Panic',     c:'curse',  p:-3, e:'🚪', j:'Locked out in a bathrobe with zero dignity.', t:'Play on another player', ah:1 },
+    { id:65, n:'Gratuity Sticker Shock', c:'curse',  p:-2, e:'🧾', j:'Checked the onboard folio. Immediately sighed.', t:'Play on another player', ah:1 },
+    { id:66, n:'Sunburn Tan Line Crime', c:'curse',  p:-3, e:'🦞', j:'Looks like a striped referee in formal wear.', t:'Play on another player', ah:1 },
+    { id:67, n:'5 AM Towel Claim',       c:'deck',   p:3,  e:'🏖️', j:'Claimed prime loungers with a paperback and nerve.', t:'+2 if 2+ Deck cards', b:'deck2_2', ah:1 },
+    { id:68, n:'Comedy Club Front Row',  c:'flex',   p:4,  e:'🎭', j:'Got roasted by the comic. Still laughing.', t:'Thick skin certified', ah:1 },
+    { id:69, n:'Last-Call Soft-Serve',   c:'buffet', p:2,  e:'🍦', j:'Sprinted deck 9 in flip-flops. Worth it.', t:'+1 per other Buffet card', b:'perOtherBuf', ah:1 }
   ];
 
   // ==================== DATA: ERAS & DISEMBARKATION ====================
@@ -1940,14 +2141,19 @@ button:disabled {
     { id:4, e:'🚪', n:'3 AM Hallway Knockers', j:'Mystery teens sprint past deck seven.', r:'Curses hurt -1 extra (unless Over-Ear Plugs).' },
     { id:5, e:'🥄', n:'Mystery Buffet Item', j:'High risk, high reward near the salad bar.', r:'Buffet cards +2 each, Curses -1 extra.' },
     { id:6, e:'🏝️', n:'Lost at Port', j:'Missed the map, found the best street tacos.', r:'Shore cards +2 if you have 2+ Shore cards.' },
-    { id:7, e:'🎩', n:'Formal Night Frenzy', j:'Sparkles, bowties, and way too many flash photos.', r:'Cruise Flex cards score +2 each.' }
+    { id:7, e:'🎩', n:'Formal Night Frenzy', j:'Sparkles, bowties, and way too many flash photos.', r:'Cruise Flex cards score +2 each.' },
+    { id:8, e:'🍸', n:'Sea-Day Happy Hour', j:'Two-for-one bravery on the Lido deck.', r:'Buffet & Bar cards +2 each; Curses -1 extra.', ah:1 },
+    { id:9, e:'🎰', n:'Casino Night Fever', j:'House edge? Never heard of her.', r:'Cruise Flex cards +2 each!', ah:1 },
+    { id:10, e:'🔊', n:'2 AM Cabin Choir', j:'Thin walls and zero inside voices.', r:'Unprotected Curses hurt -1 extra.', ah:1 }
   ];
 
   const DISEMBARKS = [
     { id:0, e:'🧾', n:'Surprise Gratuities Bill', j:'Everyone squints at the cabin folio.', r:'Each Curse in your log costs -1 extra.' },
     { id:1, e:'🧳', n:'Overweight Suitcase', j:'How did we buy this many t-shirts?', r:'5+ non-Curse cards? Lose -2 at customs.' },
     { id:2, e:'🚤', n:'Final Tender Delay', j:'Shore legends get priority boarding snacks.', r:'Most Shore cards (tie counts) gets +3!' },
-    { id:3, e:'🛗', n:'Elevator Traffic Jam', j:'Stairs build character. Buffet builds joy.', r:'Most Buffet gets +3; fewest Flex gets -2.' }
+    { id:3, e:'🛗', n:'Elevator Traffic Jam', j:'Stairs build character. Buffet builds joy.', r:'Most Buffet gets +3; fewest Flex gets -2.' },
+    { id:4, e:'🛂', n:'Customs Inspection', j:'Act casual about those souvenir bottles.', r:'Most Shore loses -2; fewest Curses gets +3!', ah:1 },
+    { id:5, e:'🧾', n:'Final Folio Reality Check', j:'Do not open the envelope before coffee.', r:'2+ unspent Credits get +2; 3+ Curses lose -2!', ah:1 }
   ];
 
   const DEFAULT_NAMES = ['Mike', 'Debbie', 'Ryan', 'Emily', 'Artur'];
@@ -2067,6 +2273,11 @@ button:disabled {
   }
 
   loadPhotos();
+  function applyTheme() {
+    try { document.body.classList.toggle('theme-dark', themeDark); } catch (_) {}
+  }
+  try { const th = localStorage.getItem('cursed_cruise_theme_v1'); if (th === 'light') themeDark = false; } catch (_) {}
+  applyTheme();
 
   // ==================== FAMILY WIN / LOSS TRACKER ====================
   const STATS_KEY = 'cursed_cruise_stats_v1';
@@ -2360,6 +2571,7 @@ button:disabled {
   loadSyncPrefs();
 
   function getDbUrl() {
+    if (DEMO_SANDBOX) return '';
     const raw = (FIREBASE_DB_URL || localDbUrl || '').trim().replace(/\/+$/, '');
     return raw.startsWith('https://') ? raw : '';
   }
@@ -2602,6 +2814,18 @@ button:disabled {
   let actionPickB = null; // e.g., opponent card {p, idx}
   let setupNames = DEFAULT_NAMES.slice();
   let setupCount = 5;
+  const SECRET_QUESTS = [
+    { id:'buf3',   t:'Hoard 3+ Buffet & Bar cards', e:'🍤', pts:5 },
+    { id:'curse2', t:'Hit rivals with 2+ Curses',   e:'😈', pts:5 },
+    { id:'clean',  t:'End with 0 Curses on log',    e:'🛡️', pts:5 },
+    { id:'combo2', t:'Score +3+ in card combos',    e:'✨', pts:5 },
+    { id:'flex2',  t:'Collect 2+ Cruise Flex cards',e:'🎩', pts:5 },
+    { id:'shore2', t:'Collect 2+ Shore cards',      e:'🏝️', pts:5 }
+  ];
+  let setupPack = 'afterhours'; // 'afterhours' | 'classic'
+  let themeDark = true;
+  let doubleDownOn = false;
+  let peekQuest = false;
   let setupMode = 'booz'; // 'booz' (3E×1) | 'quick' (5E×1) | 'full' (5E×2)
   let setupRounds = 1;
   let setupEraCount = 3;
@@ -2650,6 +2874,17 @@ button:disabled {
         play(130.8, 0, 0.72, 'sawtooth', 0.06, 128);
         play(164.8, 0, 0.72, 'triangle', 0.07, 162);
         play(196.0, 0, 0.72, 'sine', 0.06, 193);
+      } else if (type === 'chaching') {
+        play(1046, 0, 0.09, 'triangle', 0.11);
+        play(1318, 0.07, 0.11, 'triangle', 0.12);
+        play(1568, 0.14, 0.28, 'sine', 0.12);
+      } else if (type === 'scratch') {
+        play(620, 0, 0.09, 'sawtooth', 0.07, 140);
+        play(260, 0.09, 0.11, 'sawtooth', 0.07, 85);
+        play(180, 0.18, 0.22, 'triangle', 0.08, 120);
+      } else if (type === 'shield') {
+        play(440, 0, 0.12, 'sine', 0.11, 880);
+        play(880, 0.1, 0.18, 'triangle', 0.1, 1174);
       } else if (type === 'era') {
         play(392, 0, 0.14, 'triangle', 0.11);
         play(523, 0.1, 0.14, 'triangle', 0.11);
@@ -2693,9 +2928,11 @@ button:disabled {
 
   function createGame(names, roundsPerEra, aiFlags, eraCountVal = 3) {
     const n = names.length;
-    const deck = shuffle(CARDS.map(c => c.id));
-    const eraPool = shuffle(ERAS.map(e => e.id));
-    const disPool = shuffle(DISEMBARKS.map(d => d.id));
+    const useAh = setupPack === 'afterhours';
+    const deck = shuffle(CARDS.filter(c => useAh || !c.ah).map(c => c.id));
+    const eraPool = shuffle(ERAS.filter(e => useAh || !e.ah).map(e => e.id));
+    const disPool = shuffle(DISEMBARKS.filter(d => useAh || !d.ah).map(d => d.id));
+    const qPool = shuffle(SECRET_QUESTS.map(q => q.id));
     const s = {
       v: 1,
       id: makeMatchId(),
@@ -2711,6 +2948,10 @@ button:disabled {
       l: Array.from({ length: n }, () => []),
       b: Array(n).fill(0),
       cp: Array(n).fill(0), // curses played onto others
+      cr: Array(n).fill(1), // Sail & Sign Credits (start with 1, max 3)
+      sh: Array(n).fill(0), // Bounce Shield armed (0/1)
+      q: Array.from({ length: n }, (_, i) => qPool[i % qPool.length]), // Secret Side-Quest
+      pack: setupPack,
       k: deck,
       x: [],
       m: null
@@ -2791,6 +3032,10 @@ button:disabled {
       l,
       b,
       cp,
+      cr: Array.from({ length: n }, (_, i) => { const v = Number((toDenseArray(raw.cr))[i]); return Number.isFinite(v) ? Math.max(0, Math.min(3, v)) : 1; }),
+      sh: Array.from({ length: n }, (_, i) => Number((toDenseArray(raw.sh))[i]) ? 1 : 0),
+      q: Array.from({ length: n }, (_, i) => (toDenseArray(raw.q))[i] || SECRET_QUESTS[i % SECRET_QUESTS.length].id),
+      pack: raw.pack || 'afterhours',
       k: rawK,
       x: rawX,
       m: raw.m && typeof raw.m === 'object' ? raw.m : null,
@@ -2879,6 +3124,9 @@ button:disabled {
       else if (activeEraId === 5) mod = counts.buffet * 2 - counts.curse;
       else if (activeEraId === 6) mod = counts.shore >= 2 ? 2 : 0;
       else if (activeEraId === 7) mod = counts.flex * 2;
+      else if (activeEraId === 8) mod = counts.buffet * 2 - counts.curse;
+      else if (activeEraId === 9) mod = counts.flex * 2;
+      else if (activeEraId === 10) mod = prots.has('knockers') ? 0 : -counts.curse;
     } else {
       const disId = s.d;
       modLabel = DISEMBARKS[disId].n;
@@ -2898,17 +3146,45 @@ button:disabled {
         const minFlx = Math.min(...allFlx);
         if (maxBuf > 0 && counts.buffet === maxBuf) mod += 3;
         if (counts.flex === minFlx) mod -= 2;
+      } else if (disId === 4) {
+        const allShore = s.l.map(arr => (arr || []).filter(id => CARDS[id] && CARDS[id].c === 'shore').length);
+        const allCurse = s.l.map(arr => (arr || []).filter(id => CARDS[id] && CARDS[id].c === 'curse').length);
+        if (Math.max(...allShore) > 0 && counts.shore === Math.max(...allShore)) mod -= 2;
+        if (counts.curse === Math.min(...allCurse)) mod += 3;
+      } else if (disId === 5) {
+        const cr = (s.cr && s.cr[pIdx]) || 0;
+        if (cr >= 2) mod += 2;
+        if (counts.curse >= 3) mod -= 2;
       }
     }
 
+    let questBonus = 0;
+    let questMet = false;
+    let questObj = null;
+    if (mode === 'final' && s.q && s.q[pIdx]) {
+      questObj = SECRET_QUESTS.find(q => q.id === s.q[pIdx]) || null;
+      if (questObj) {
+        const dealt = (s.cp && s.cp[pIdx]) || 0;
+        if (questObj.id === 'buf3' && counts.buffet >= 3) questMet = true;
+        else if (questObj.id === 'curse2' && dealt >= 2) questMet = true;
+        else if (questObj.id === 'clean' && counts.curse === 0) questMet = true;
+        else if (questObj.id === 'combo2' && cardBonus >= 3) questMet = true;
+        else if (questObj.id === 'flex2' && counts.flex >= 2) questMet = true;
+        else if (questObj.id === 'shore2' && counts.shore >= 2) questMet = true;
+        if (questMet) questBonus = questObj.pts;
+      }
+    }
     return {
-      total: base + curseBase + cardBonus + actionBonus + mod,
+      total: base + curseBase + cardBonus + actionBonus + mod + questBonus,
       base,
       curseBase,
       cardBonus,
       actionBonus,
       mod,
       modLabel,
+      questBonus,
+      questMet,
+      questObj,
       counts,
       prots
     };
@@ -3004,7 +3280,8 @@ button:disabled {
     if (!card) return null;
     const targetName = target !== null && target !== undefined ? s.p[target] : null;
     if (card.c === 'curse' && targetName) {
-      return { icon: card.e, text: `${actorName} hit ${targetName} with "${card.n}"!` };
+      const tag = Array.isArray(extra) && extra[0] === 'shield' ? ' (🛡️ SHIELDED!)' : (Array.isArray(extra) && extra[0] === 'dd' ? ' (⚡ DOUBLED!)' : '');
+      return { icon: card.e, text: `${actorName} hit ${targetName} with "${card.n}"${tag}!` };
     }
     if (mode === 'swap' && targetName && extra) {
       return { icon: '🔄', text: `${actorName} swapped "${CARDS[extra[0]]?.n}" with ${targetName}'s "${CARDS[extra[1]]?.n}"!` };
@@ -3044,12 +3321,26 @@ button:disabled {
     let sound = 'play';
     let moveMeta = { actor: pIdx, cardId, target: null, extra: null, mode: 'trait' };
 
+    const usedDD = !!opts.doubleDown && ((state.cr && state.cr[pIdx]) || 0) >= 2;
+    if (usedDD) state.cr[pIdx] -= 2;
+
     if (card.c === 'curse') {
       const tIdx = opts.targetIdx;
       state.l[tIdx].push(cardId);
       state.cp[pIdx] = (state.cp[pIdx] || 0) + 1;
-      sound = 'curse';
-      moveMeta = { actor: pIdx, cardId, target: tIdx, extra: null, mode: 'curse' };
+      let bounced = false;
+      if (state.sh && state.sh[tIdx]) {
+        // Auto-shield halves the sting!
+        const refund = Math.ceil(Math.abs(card.p) / 2);
+        state.b[tIdx] = (state.b[tIdx] || 0) + refund;
+        state.sh[tIdx] = 0;
+        bounced = true;
+        sound = 'shield';
+      } else {
+        sound = cardId === 50 ? 'scratch' : 'curse';
+      }
+      if (usedDD) state.b[tIdx] = (state.b[tIdx] || 0) - 1;
+      moveMeta = { actor: pIdx, cardId, target: tIdx, extra: bounced ? ['shield'] : (usedDD ? ['dd'] : null), mode: 'curse' };
     } else if (card.c === 'action') {
       sound = 'action';
       state.x.push(cardId);
@@ -3098,7 +3389,9 @@ button:disabled {
       }
     } else {
       state.l[pIdx].push(cardId);
-      moveMeta = { actor: pIdx, cardId, target: null, extra: null, mode: 'trait' };
+      if (usedDD) state.b[pIdx] = (state.b[pIdx] || 0) + 2;
+      if (cardId === 51) sound = 'chaching';
+      moveMeta = { actor: pIdx, cardId, target: null, extra: usedDD ? ['dd'] : null, mode: 'trait' };
     }
 
     // Draw back up to 4 cards (if under 4)
@@ -3140,7 +3433,7 @@ button:disabled {
       triggerShake();
       showFloatPop('-2 ALL', true);
       showSplashBanner('🎹', 'ATRIUM PIANO TAKEOVER!', `${state.p[pIdx]} cleared the room! Everybody else -2 pts!`, 'curse', card.id);
-      sound = 'horn';
+      sound = 'scratch';
     } else if (card.c === 'curse') {
       triggerShake();
       showFloatPop(`${card.p}`, true);
@@ -3148,6 +3441,11 @@ button:disabled {
     } else if (card.p > 0) {
       showFloatPop(`+${card.p}`, false);
     }
+
+    // Earn +1 Sail & Sign Credit after taking your turn (max 3)
+    if (!Array.isArray(state.cr)) state.cr = Array(state.p.length).fill(1);
+    state.cr[pIdx] = Math.min(3, (Number(state.cr[pIdx]) || 0) + 1);
+    doubleDownOn = false;
 
     state.t += 1;
     const newEraIdx = currentEraIndex(state);
@@ -3618,9 +3916,16 @@ button:disabled {
       <div class="modal-backdrop" id="modal-bg">
         <div class="modal-box" role="dialog" aria-modal="true" aria-label="Intro and Rules">
           <div class="rules-hero">
-            <div style="font-size:34px;line-height:1.1;">🛳️</div>
+            <div style="font-size:34px;line-height:1.1;">🌙🛳️</div>
             <h3>Welcome to Cursed Cruise!</h3>
-            <p>Highest score after <strong>3–5 Sea-Day Eras</strong> (<strong>Booz Cruise</strong>, <strong>Week Adventure</strong>, or <strong>Panama Canal Trip</strong>) + the final <strong>Disembarkation Disaster</strong> wins. Nobody gets knocked out early!</p>
+            <p>Highest score after <strong>3–5 Sea-Day Eras</strong> (<strong>Booz Cruise</strong> 3×1, <strong>Week Adventure</strong> 5×1, or <strong>Panama Canal Trip</strong> 5×2) + the final <strong>Disembarkation Disaster</strong> wins. Nobody gets knocked out early!</p>
+          </div>
+
+          <div class="rules-sec">
+            <div class="rules-sec-title">Choose Your Vibe</div>
+            <div style="font-size:12.5px;line-height:1.42;color:var(--muted);">
+              Toggle <strong>Classic Family (52 cards)</strong> vs. <strong>After-Hours 17+ (70 cards)</strong> right on setup—adding 18 cheeky 17+ cards, 3 spicy Eras, and 2 new Disembarkation Disasters. Tap <strong>☀️ / 🌙</strong> anytime to switch between <strong>Daytime Tropical</strong> and <strong>Midnight Deck</strong> dark mode.
+            </div>
           </div>
 
           <div class="rules-sec">
@@ -3639,6 +3944,18 @@ button:disabled {
                 Swap, steal, cleanse, or chaos!
               </div>
             </div>
+            <div style="font-size:12px;color:var(--muted);margin-top:6px;">
+              <strong>Live Score Preview:</strong> Every card shows exact real-time math before you commit (e.g. <code>12 → 19 (+7)</code>).
+            </div>
+          </div>
+
+          <div class="rules-sec">
+            <div class="rules-sec-title">New 17+ Power Plays</div>
+            <ul style="margin:4px 0 0;padding-left:18px;font-size:12.5px;line-height:1.45;color:var(--muted);">
+              <li><strong>💳 Sail &amp; Sign Credits:</strong> Earn <strong>+1 Credit every turn</strong> (max 3). Spend <strong>2 Credits</strong> on <strong>⚡ Double Down</strong> (+2 bonus pts on a Trait, or -1 extra sting on a Curse) or <strong>🛡️ Bounce Shield</strong> (auto-halves the next Curse dumped on you!).</li>
+              <li><strong>🎯 Secret Side-Quest (+5 pts):</strong> Each player gets a private personal objective at match start—peek anytime on your turn, revealed dramatically at Disembarkation!</li>
+              <li><strong>🧾 Final Folio Finale:</strong> End-of-game itemized cruise bill receipt with your <strong>Secret Quest</strong>, <strong>Meanest Move</strong> &amp; <strong>Biggest Victim</strong> spotlights, and 1st/2nd/3rd confetti podium.</li>
+            </ul>
           </div>
 
           <div class="rules-sec">
@@ -3660,13 +3977,13 @@ button:disabled {
             </div>
           </div>
 
-          <div class="rules-sec" style="font-size:12.5px;line-height:1.42;color:var(--muted);">
-            <div class="rules-sec-title">How Live Sync Works</div>
-            Tap your name once under <strong>"Who's playing on this phone?"</strong> (Mike, Debbie, Ryan, Emily, or Artur). Your hand appears automatically when it's your turn! React with <strong>😂 💀 🛳️ 📯</strong> in the <strong>Captain's Log</strong>, and track bragging rights in the <strong>Family Leaderboard</strong> (All, 5P, 4P, 3P, 2P, H2H — Solo Demo stays separate).
+          <div class="rules-sec" style="font-size:12px;line-height:1.4;color:var(--muted);">
+            <div class="rules-sec-title">Crew &amp; Leaderboard</div>
+            Pre-loaded for <strong>Mike, Debbie, Ryan, Emily, and Artur</strong> with the <strong>Family Leaderboard</strong> (All / 5P / 4P / 3P / 2P / H2H). Tap your name once under <strong>"Who's playing on this phone?"</strong> for automatic live sync, react with <strong>😂 💀 🛳️ 📯</strong> in the <strong>Captain's Log</strong>, and remember: <strong>Solo Demo vs. Bots</strong> never affects the live match or Family Leaderboard!
           </div>
 
           <div class="rules-tip">
-            <strong>📱 iPhone App Tip:</strong> In Safari, tap <strong>Share → Add to Home Screen</strong> so Cursed Cruise launches like a real app!
+            <strong>📱 iPhone App Tip:</strong> In Safari, tap <strong>Share → Add to Home Screen</strong> so it feels like a real native app!
           </div>
 
           <button class="btn btn-primary" id="modal-close-btn">Got It — Let's Cruise! ⚓</button>
@@ -3940,7 +4257,12 @@ button:disabled {
         try { playTone('curse'); } catch (_) {}
         triggerShake();
         showFloatPop(`${card.p}`, true);
-        showSplashBanner(card.e, iAmTarget ? `YOU GOT HIT! (${card.p})` : `${card.n}!`, `${actorName} dumped "${card.n}" on ${targetName}!`, 'curse', card.id);
+        const wasShielded = Array.isArray(st.m.extra) && st.m.extra[0] === 'shield';
+        const wasDD = Array.isArray(st.m.extra) && st.m.extra[0] === 'dd';
+        const subTxt = wasShielded
+          ? `${targetName}'s Bounce Shield halved "${card.n}"!`
+          : `${actorName} dumped "${card.n}" on ${targetName}${wasDD ? ' (⚡ Double Down!)' : ''}!`;
+        showSplashBanner(wasShielded ? '🛡️' : card.e, wasShielded ? 'SHIELD BOUNCE!' : (iAmTarget ? `YOU GOT HIT! (${card.p})` : `${card.n}!`), subTxt, wasShielded ? 'era' : 'curse', card.id);
       } else if (card.c === 'action') {
         try { playTone('action'); } catch (_) {}
         const fmt = formatLastMove(st);
@@ -4055,6 +4377,7 @@ button:disabled {
           <button class="icon-btn" id="btn-sync-modal" title="Live Sync & Phone Setup" aria-label="Live Sync & Phone Setup">☁️</button>
           <button class="icon-btn" id="btn-leaderboard" title="Family Leaderboard" aria-label="Family Leaderboard">🏆</button>
           <button class="icon-btn" id="btn-photos" title="Custom Photos" aria-label="Custom Photos">📸</button>
+          <button class="icon-btn" id="btn-theme" title="Toggle Dark/Day Theme" aria-label="Toggle Theme">${themeDark ? '☀️' : '🌙'}</button>
           <button class="icon-btn" id="btn-sound" title="Toggle Sound" aria-label="Toggle Sound">${muted ? '🔇' : '🔊'}</button>
           <button class="icon-btn" id="btn-help" title="How to Play" aria-label="How to Play">?</button>
           ${screen !== 'home' ? `<button class="icon-btn" id="btn-home" title="Home Menu" aria-label="Home Menu">🏠</button>` : ''}
@@ -4125,7 +4448,18 @@ button:disabled {
         </div>
         ${rows}
 
-        <div class="section-label" style="margin-top:14px;">Voyage Length</div>
+        <div class="section-label" style="margin-top:14px;">Deck Pack</div>
+        <div class="seg-group">
+          <button type="button" class="seg-btn ${setupPack==='classic'?'active':''}" data-pack="classic">
+            👨‍👩‍👧‍👦 Classic Family
+            <small>52 cards • All ages</small>
+          </button>
+          <button type="button" class="seg-btn ${setupPack==='afterhours'?'active':''}" data-pack="afterhours">
+            🌙 After-Hours 17+
+            <small>70 cards • Spicy &amp; witty</small>
+          </button>
+        </div>
+        <div class="section-label" style="margin-top:8px;">Voyage Length</div>
         <div class="seg-group-3">
           <button type="button" class="seg-btn ${setupMode==='booz'?'active':''}" data-vmode="booz">
             🍹 Booz Cruise
@@ -4156,7 +4490,7 @@ button:disabled {
         ${Object.values(CATS).map(ct => `<span class="tiny-chip" style="--cat-color:${ct.color};--cat-bg:${ct.bg};">${ct.icon} ${esc(ct.name)}</span>`).join('')}
       </div>
       <div class="photo-note"><strong>Local-only photos:</strong> Tap any player avatar (or Custom Photos above) to add pics from your iPhone camera roll. Photos stay saved on this device and are <strong>never</strong> stuffed into iMessage turn links, keeping every share link fast &amp; short!</div>
-      <div class="footer-note">52 original cruise cards • 8 Sea-Day Eras • Tip: Add to iPhone Home Screen!</div>
+      <div class="footer-note">52 Classic / 70 After-Hours 17+ cards • 11 Eras • Live Firebase Sync</div>
     `;
   }
 
@@ -4201,7 +4535,23 @@ button:disabled {
           </div>
           ${getCardPhotoSrc(card.id) ? `<div style="border-radius:12px;overflow:hidden;margin:6px 0 8px;max-height:130px;"><img src="${getCardPhotoSrc(card.id)}" alt="${esc(card.n)}" style="width:100%;height:130px;object-fit:cover;object-position:center 55%;display:block;"></div>` : ''}
           <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">Add to your own Cruise Log (${cat.name}, ${card.p > 0 ? '+'+card.p : card.p} base pts).</div>
-          <button class="btn btn-ocean" id="btn-confirm-play">Play to My Cruise Log</button>
+          ${(() => {
+          const cr = (state.cr && state.cr[pIdx]) || 0;
+          const curScore = computePlayerScore(state, pIdx, 'era').total;
+          const simState = JSON.parse(JSON.stringify(state));
+          simState.l[pIdx].push(card.id);
+          if (doubleDownOn && cr >= 2) simState.b[pIdx] = (simState.b[pIdx] || 0) + 2;
+          const nextScore = computePlayerScore(simState, pIdx, 'era').total;
+          const diff = nextScore - curScore;
+          return `
+            <button type="button" class="dd-toggle ${doubleDownOn && cr >= 2 ? 'on' : ''}" id="btn-toggle-dd" ${cr < 2 ? 'disabled' : ''}>
+              <span>⚡ Double Down (+2 pts)</span>
+              <span>${cr < 2 ? 'Need 2 🪙' : (doubleDownOn ? 'ON (2 🪙)' : 'Tap (2 🪙)')}</span>
+            </button>
+            <div class="impact-preview ${diff < 0 ? 'neg' : ''}">Your score: ${curScore} → ${nextScore} (${diff >= 0 ? '+'+diff : diff})</div>
+            <button class="btn btn-ocean" id="btn-confirm-play">Play to My Cruise Log</button>
+          `;
+        })()}
         </div>
       `;
     }
@@ -4222,7 +4572,27 @@ button:disabled {
               </button>
             `).join('')}
           </div>
-          <button class="btn btn-curse" id="btn-confirm-curse" ${selectedTargetIdx === null ? 'disabled' : ''}>
+          ${selectedTargetIdx !== null ? (() => {
+          const cr = (state.cr && state.cr[pIdx]) || 0;
+          const tCur = computePlayerScore(state, selectedTargetIdx, 'era').total;
+          const tSim = JSON.parse(JSON.stringify(state));
+          tSim.l[selectedTargetIdx].push(card.id);
+          if (tSim.sh && tSim.sh[selectedTargetIdx]) {
+            tSim.b[selectedTargetIdx] = (tSim.b[selectedTargetIdx] || 0) + Math.ceil(Math.abs(card.p) / 2);
+          }
+          if (doubleDownOn && cr >= 2) tSim.b[selectedTargetIdx] = (tSim.b[selectedTargetIdx] || 0) - 1;
+          const tNext = computePlayerScore(tSim, selectedTargetIdx, 'era').total;
+          const tDiff = tNext - tCur;
+          const shielded = !!(state.sh && state.sh[selectedTargetIdx]);
+          return `
+            <button type="button" class="dd-toggle ${doubleDownOn && cr >= 2 ? 'on' : ''}" id="btn-toggle-dd" ${cr < 2 ? 'disabled' : ''}>
+              <span>⚡ Double Down (-1 extra sting)</span>
+              <span>${cr < 2 ? 'Need 2 🪙' : (doubleDownOn ? 'ON (2 🪙)' : 'Tap (2 🪙)')}</span>
+            </button>
+            <div class="impact-preview neg">${esc(state.p[selectedTargetIdx])}: ${tCur} → ${tNext} (${tDiff})${shielded ? ' • 🛡️ Shielded!' : ''}</div>
+          `;
+        })() : ''}
+        <button class="btn btn-curse" id="btn-confirm-curse" ${selectedTargetIdx === null ? 'disabled' : ''}>
             ${selectedTargetIdx !== null ? `Hit ${esc(state.p[selectedTargetIdx])}!` : 'Select a Target Above'}
           </button>
         </div>
@@ -4506,7 +4876,32 @@ button:disabled {
             <span class="pill-meta">${hand.length} in hand</span>
           </div>
 
-          <div class="hand-grid">
+          ${(() => {
+          const cr = (state.cr && state.cr[pIdx]) || 0;
+          const sh = (state.sh && state.sh[pIdx]) || 0;
+          const qObj = SECRET_QUESTS.find(q => q.id === (state.q && state.q[pIdx])) || SECRET_QUESTS[0];
+          return `
+            <div class="perk-row">
+              <div class="perk-card">
+                <strong>🎯 Secret Quest (+5)</strong>
+                <button type="button" style="font-weight:800;font-size:11.5px;color:var(--ocean-dark);padding:0;text-align:left;" id="btn-toggle-quest">
+                  ${peekQuest ? `${qObj.e} ${esc(qObj.t)}` : 'Tap to peek privately 👀'}
+                </button>
+              </div>
+              <div class="perk-card">
+                <button type="button" id="btn-credits-info" style="display:flex;align-items:center;justify-content:space-between;width:100%;padding:0;text-align:left;" title="How Sail & Sign Credits work">
+                  <strong style="margin:0;">💳 Credits (${cr}/3) ⓘ</strong>
+                </button>
+                <div class="credit-dots">${'🪙'.repeat(cr)}${'○'.repeat(Math.max(0,3-cr))}</div>
+                <div style="font-size:10px;color:var(--muted);margin-top:1px;">+1/turn • spend 2 for DD/Shield</div>
+                <button type="button" class="shield-btn ${sh ? 'armed' : ''}" id="btn-arm-shield" ${(!sh && cr < 2) ? 'disabled' : ''}>
+                  ${sh ? '🛡️ Shield Armed!' : '🛡️ Arm Shield (2)'}
+                </button>
+              </div>
+            </div>
+          `;
+        })()}
+        <div class="hand-grid">
             ${hand.map((cid, idx) => renderCardHTML(CARDS[cid], selectedHandIdx === idx, idx)).join('')}
           </div>
 
@@ -4650,6 +5045,28 @@ button:disabled {
         `).join('')}
       </div>
 
+      ${(() => {
+        const w = ranked[0];
+        const victim = state.p.map((n, i) => ({ n, c: (state.l[i] || []).filter(id => CARDS[id]?.c === 'curse').length })).sort((a,b) => b.c - a.c)[0];
+        return `
+          <div class="folio-receipt">
+            <div class="folio-head">
+              <strong>🧾 FINAL FOLIO — CRUISE BILL</strong>
+              <span>CHAMPION: ${esc(w.name.toUpperCase())} • ${w.sc.total} PTS</span>
+            </div>
+            <div class="folio-row"><span>Trait Charges (Base)</span><span>${w.sc.base >= 0 ? '+'+w.sc.base : w.sc.base}</span></div>
+            <div class="folio-row"><span>Sea-Day Curses</span><span>${w.sc.curseBase}</span></div>
+            <div class="folio-row"><span>Combo Credits</span><span>${w.sc.cardBonus >= 0 ? '+'+w.sc.cardBonus : w.sc.cardBonus}</span></div>
+            <div class="folio-row"><span>Action / Double-Down / Shield</span><span>${w.sc.actionBonus >= 0 ? '+'+w.sc.actionBonus : w.sc.actionBonus}</span></div>
+            <div class="folio-row"><span>${esc(dis.n)}</span><span>${w.sc.mod >= 0 ? '+'+w.sc.mod : w.sc.mod}</span></div>
+            <div class="folio-row"><span>Secret Quest (${w.sc.questMet ? 'COMPLETE!' : 'Missed'})</span><span>${w.sc.questBonus >= 0 ? '+'+w.sc.questBonus : w.sc.questBonus}</span></div>
+            <div class="folio-row total"><span>BALANCE DUE (SCORE)</span><span>${w.sc.total} PTS</span></div>
+            <div style="text-align:center;margin-top:8px;font-size:11px;color:#475569;">
+              Biggest Victim: <strong>${victim.c > 0 ? esc(victim.n) + ' (' + victim.c + ' curse' + (victim.c===1?'':'s') + ')' : 'Nobody!'}</strong>
+            </div>
+          </div>
+        `;
+      })()}
       <div class="section-label">Transparent Final Breakdown</div>
       ${ranked.map((r, pos) => `
         <div class="rank-row ${pos===0?'first':''}">
@@ -4665,7 +5082,8 @@ button:disabled {
             <div class="breakdown-item"><span>Traits Base</span><strong>${r.sc.base >= 0 ? '+'+r.sc.base : r.sc.base}</strong></div>
             <div class="breakdown-item"><span>Curses</span><strong style="color:${r.sc.curseBase<0?'var(--danger)':'inherit'};">${r.sc.curseBase}</strong></div>
             <div class="breakdown-item"><span>Card Combos</span><strong>${r.sc.cardBonus >= 0 ? '+'+r.sc.cardBonus : r.sc.cardBonus}</strong></div>
-            <div class="breakdown-item"><span>Action Bonuses</span><strong>${r.sc.actionBonus >= 0 ? '+'+r.sc.actionBonus : r.sc.actionBonus}</strong></div>
+            <div class="breakdown-item"><span>Action / DD / Shield</span><strong>${r.sc.actionBonus >= 0 ? '+'+r.sc.actionBonus : r.sc.actionBonus}</strong></div>
+            <div class="breakdown-item" style="grid-column:span 2;"><span>Secret Quest: ${r.sc.questObj ? esc(r.sc.questObj.t) : '—'}</span><strong style="color:${r.sc.questMet?'var(--success)':'var(--muted)'};">${r.sc.questMet ? '+'+r.sc.questBonus+' ✓' : '0'}</strong></div>
             <div class="breakdown-item" style="grid-column:span 2;border-top:1px solid #e2e8f0;padding-top:4px;margin-top:2px;">
               <span>${esc(dis.n)}</span>
               <strong>${r.sc.mod >= 0 ? '+'+r.sc.mod : r.sc.mod}</strong>
@@ -4698,6 +5116,47 @@ button:disabled {
 
     // Header
     byId('btn-help')?.addEventListener('click', () => openHowToModal(false));
+    const toggleTheme = () => {
+      themeDark = !themeDark;
+      try { localStorage.setItem('cursed_cruise_theme_v1', themeDark ? 'dark' : 'light'); } catch (_) {}
+      applyTheme();
+      render();
+    };
+    byId('btn-theme')?.addEventListener('click', toggleTheme);
+    document.querySelectorAll('[data-pack]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        playTone('tap');
+        setupPack = btn.dataset.pack;
+        render();
+      });
+    });
+    byId('btn-credits-info')?.addEventListener('click', () => {
+      playTone('tap');
+      toast('Earn +1 Credit each turn (max 3). Spend 2 on Double Down or Bounce Shield.', 3800);
+    });
+    byId('btn-toggle-quest')?.addEventListener('click', () => {
+      playTone('tap');
+      peekQuest = !peekQuest;
+      render();
+    });
+    byId('btn-arm-shield')?.addEventListener('click', () => {
+      const pIdx = currentPlayerIndex(state);
+      if ((state.cr[pIdx] || 0) < 2 || state.sh[pIdx]) return;
+      state.cr[pIdx] -= 2;
+      state.sh[pIdx] = 1;
+      state.u = Date.now();
+      playTone('shield');
+      showFloatPop('🛡️ SHIELD!', false);
+      toast('Bounce Shield armed! Next Curse halved.');
+      saveLocal(state);
+      if (isLiveEnabled() && !isSoloDemo(state)) pushGameToCloud(state);
+      render();
+    });
+    byId('btn-toggle-dd')?.addEventListener('click', () => {
+      playTone('tap');
+      doubleDownOn = !doubleDownOn;
+      render();
+    });
     document.querySelectorAll('[data-rx]').forEach(btn => {
       btn.addEventListener('click', () => {
         if (!state) return;
@@ -4910,7 +5369,7 @@ button:disabled {
       byId('btn-cancel-card')?.addEventListener('click', () => {
         selectedHandIdx = null; selectedTargetIdx = null; actionPickA = null; actionPickB = null; render();
       });
-      byId('btn-confirm-play')?.addEventListener('click', () => commitTurn(selectedHandIdx));
+      byId('btn-confirm-play')?.addEventListener('click', () => commitTurn(selectedHandIdx, { doubleDown: doubleDownOn }));
       byId('btn-confirm-fallback')?.addEventListener('click', () => commitTurn(selectedHandIdx, {}));
 
       document.querySelectorAll('[data-target]').forEach(btn => {
@@ -4921,7 +5380,7 @@ button:disabled {
         });
       });
       byId('btn-confirm-curse')?.addEventListener('click', () => {
-        if (selectedTargetIdx !== null) commitTurn(selectedHandIdx, { targetIdx: selectedTargetIdx });
+        if (selectedTargetIdx !== null) commitTurn(selectedHandIdx, { targetIdx: selectedTargetIdx, doubleDown: doubleDownOn });
       });
 
       document.querySelectorAll('[data-picka]').forEach(btn => {
